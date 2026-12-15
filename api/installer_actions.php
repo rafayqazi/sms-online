@@ -6,24 +6,15 @@ header('Content-Type: application/json');
 $action = $_GET['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (isInstalled()) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'message' => 'The system is already installed.']);
+        exit;
+    }
+
     $db = new Database();
 
     switch ($action) {
-        case 'verify_superuser':
-            $username = trim((string)($_POST['username'] ?? ''));
-            $password = trim((string)($_POST['password'] ?? ''));
-            $expectedUsername = getenv('SMS_INSTALLER_SUPERUSER_USERNAME');
-            $expectedPassword = getenv('SMS_INSTALLER_SUPERUSER_PASSWORD');
-
-            if ($expectedUsername === false || $expectedUsername === '' || $expectedPassword === false || $expectedPassword === '') {
-                echo json_encode(['success' => false, 'message' => 'Installer superuser credentials are not configured on the server.']);
-            } elseif (hash_equals($expectedUsername, $username) && hash_equals($expectedPassword, $password)) {
-                echo json_encode(['success' => true]);
-            } else {
-                echo json_encode(['success' => false, 'message' => 'Invalid installer superuser credentials.']);
-            }
-            break;
-
         case 'save_settings':
             $data = [
                 'school_name' => $_POST['school_name'] ?? '',

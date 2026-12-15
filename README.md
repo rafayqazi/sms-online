@@ -225,17 +225,15 @@ php migrate_csv_to_mysql.php
 Keep the original `data/*.csv` files until the migration completes and verify the imported records before archiving them. Legacy settings JSON files are imported when present.
 The database user must be allowed to create and alter tables, and to select, insert, update, and delete records in the configured database.
 
-### Optional server secrets
+### Optional server configuration
 
 Configure these environment variables for the Apache/PHP process before setup:
 
 ```text
-SMS_INSTALLER_SUPERUSER_USERNAME
-SMS_INSTALLER_SUPERUSER_PASSWORD
 GEMINI_API_KEY (optional; required only for the AI assistant)
 ```
 
-Use unique, private values and do not commit them. No default administrator or installer credentials are included in the repository.
+Do not commit private values. Create the school administrator account in the installation wizard.
 
 ## Quick Start Workflows
 

@@ -3,6 +3,8 @@
  * SMS Installation Wizard
  * Premium Multi-Step Interface
  */
+require_once __DIR__ . '/includes/MysqlCsvStorage.php';
+require_once __DIR__ . '/includes/install_check.php';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -58,7 +60,7 @@
 
             <!-- Progress Bar -->
             <div class="h-1.5 w-full bg-slate-100 rounded-full mb-8 overflow-hidden">
-                <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-500 rounded-full" style="width: 25%"></div>
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-primary to-emerald-500 transition-all duration-500 rounded-full" style="width: 50%"></div>
             </div>
 
             <div id="step-title" class="text-sm font-black text-slate-400 uppercase tracking-widest mb-8 text-center bg-slate-50 py-3 rounded-2xl border border-slate-100">
@@ -98,36 +100,9 @@
                     </div>
                 </div>
 
-                <!-- Step 2: Super User Auth -->
+                <!-- Step 2: System Setup & Admin -->
                 <div id="step-2" class="step-content hidden animate-fade">
-                    <form id="form-step-2" onsubmit="verifySuperUser(event)" class="space-y-6">
-                        <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 flex gap-3 mb-6">
-                            <i class="fas fa-user-shield text-amber-500 mt-1"></i>
-                            <p class="text-xs text-amber-800 font-medium">Enter the installer credentials configured by the server administrator.</p>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <div>
-                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 pl-1">Super Username</label>
-                                <input type="text" id="su-user" required class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-primary text-slate-800 font-bold" placeholder="Installer username">
-                            </div>
-                            <div>
-                                <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 pl-1">Super Password</label>
-                                <input type="password" id="su-pass" required class="w-full px-5 py-4 bg-slate-50 border-none rounded-2xl focus:ring-2 focus:ring-primary text-slate-800 font-bold" placeholder="••••••••">
-                            </div>
-                        </div>
-                        
-                        <div id="error-step-2" class="hidden text-red-500 text-xs font-bold text-center bg-red-50 py-3 rounded-xl border border-red-100 animate-pulse"></div>
-
-                        <button type="submit" class="w-full bg-primary hover:bg-indigo-700 text-white font-black py-5 rounded-2xl shadow-xl shadow-primary/20 transition-all flex items-center justify-center gap-3 mt-8 cursor-pointer active:scale-[0.98]">
-                            Verify Developer <i class="fas fa-arrow-right"></i>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Step 3: System Setup & Admin -->
-                <div id="step-3" class="step-content hidden animate-fade">
-                    <form id="form-step-3" onsubmit="finalizeSetup(event)" class="space-y-6">
+                    <form id="form-step-2" onsubmit="finalizeSetup(event)" class="space-y-6">
                         
                         <!-- Section: School Info -->
                         <div class="space-y-4">
@@ -203,7 +178,7 @@
                             </div>
                         </div>
 
-                        <div id="error-step-3" class="hidden text-red-500 text-[10px] font-black text-center bg-red-50 py-3 rounded-2xl border border-red-100 uppercase tracking-widest"></div>
+                        <div id="error-step-2" class="hidden text-red-500 text-[10px] font-black text-center bg-red-50 py-3 rounded-2xl border border-red-100 uppercase tracking-widest"></div>
 
                         <button type="submit" class="w-full bg-secondary hover:bg-emerald-600 text-white font-black py-5 rounded-[2rem] shadow-xl shadow-secondary/20 transition-all flex items-center justify-center gap-3 mt-4 cursor-pointer active:scale-[0.98]">
                             Complete Setup <i class="fas fa-check-double rotate-3 group-hover:rotate-0 transition-transform"></i>
@@ -239,10 +214,9 @@
 
     <script>
         let currentStep = 1;
-        const totalSteps = 3;
+        const totalSteps = 2;
         const titles = [
             "Welcome & Restore",
-            "Developer Verification",
             "System Setup & Admin"
         ];
 
@@ -323,34 +297,6 @@
             }
         }
 
-        // Logic for Step 2: Super User Auth
-        async function verifySuperUser(e) {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            const err = document.getElementById('error-step-2');
-            
-            err.classList.add('hidden');
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Authenticating...';
-
-            const fd = new FormData();
-            fd.append('username', document.getElementById('su-user').value);
-            fd.append('password', document.getElementById('su-pass').value);
-
-            try {
-                const res = await fetch('api/installer_actions.php?action=verify_superuser', { method: 'POST', body: fd });
-                const data = await res.json();
-                if (data.success) nextStep();
-                else {
-                    err.innerText = data.message;
-                    err.classList.remove('hidden');
-                }
-            } catch(e) { err.innerText = "Connection lost."; err.classList.remove('hidden'); }
-            
-            btn.disabled = false;
-            btn.innerHTML = 'Verify Developer <i class="fas fa-arrow-right"></i>';
-        }
-
         // Preview Logo
         function previewLogo(input) {
             if (input.files && input.files[0]) {
@@ -366,12 +312,12 @@
             }
         }
 
-        // Logic for Final Step: School Settings & Admin
+        // Logic for Step 2: School Settings & Admin
         async function finalizeSetup(e) {
             e.preventDefault();
             const btn = e.target.querySelector('button');
             const originalHtml = btn.innerHTML;
-            const errorDiv = document.getElementById('error-step-3');
+            const errorDiv = document.getElementById('error-step-2');
             
             errorDiv.classList.add('hidden');
             btn.disabled = true;
