@@ -1,0 +1,30 @@
+# Sensitive Data - Do not commit
+# Ignore all CSV files everywhere
+*.csv
+
+# Ignore entire data directory and all contents
+data/
+
+# Ignore entire uploads directory and all contents (keep structure, not files)
+uploads/*
+!uploads/.gitkeep
+
+# Backups
+backups/*
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+.gitconfig
+
+# Temporary files
+*.tmp
+*.log
+
+# Generated files
+generate_mock_data.php
+*.zip
