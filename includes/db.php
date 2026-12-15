@@ -2844,12 +2844,6 @@ class Database {
     }
 
     private function writeSchoolSettingsCsv($file, $settings) {
-        $directory = dirname($file);
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            error_log('Could not create school settings directory: ' . $directory);
-            return false;
-        }
-
         $handle = fopen($file, 'c+');
         if ($handle === false) {
             error_log('Could not open school settings CSV for writing: ' . $file);
