@@ -125,30 +125,9 @@
                     </form>
                 </div>
 
-                <!-- Step 3: Licensing -->
+                <!-- Step 3: System Setup & Admin -->
                 <div id="step-3" class="step-content hidden animate-fade">
-                    <form id="form-step-3" onsubmit="activateLicense(event)" class="space-y-6">
-                        <div class="text-center space-y-4 mb-8">
-                            <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto border border-slate-100">
-                                <i class="fas fa-microchip text-slate-400"></i>
-                            </div>
-                            <p class="text-slate-600 text-sm">Binding software to this machine's network adapter.</p>
-                        </div>
-                        
-                        <div class="space-y-4">
-                            <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-2 pl-1">Target MAC Address</label>
-                            <input type="text" id="mac-address" required readonly class="w-full px-5 py-4 bg-slate-100 border-none rounded-2xl text-slate-500 font-mono font-bold uppercase cursor-not-allowed" value="FETCHING...">
-                        </div>
-
-                        <button type="submit" class="w-full bg-slate-900 hover:bg-black text-white font-black py-5 rounded-2xl shadow-xl transition-all flex items-center justify-center gap-3 cursor-pointer active:scale-[0.98]">
-                            Bind & Activate <i class="fas fa-key"></i>
-                        </button>
-                    </form>
-                </div>
-
-                <!-- Step 4: System Setup & Admin -->
-                <div id="step-4" class="step-content hidden animate-fade">
-                    <form id="form-step-4" onsubmit="finalizeSetup(event)" class="space-y-6">
+                    <form id="form-step-3" onsubmit="finalizeSetup(event)" class="space-y-6">
                         
                         <!-- Section: School Info -->
                         <div class="space-y-4">
@@ -224,7 +203,7 @@
                             </div>
                         </div>
 
-                        <div id="error-step-4" class="hidden text-red-500 text-[10px] font-black text-center bg-red-50 py-3 rounded-2xl border border-red-100 uppercase tracking-widest"></div>
+                        <div id="error-step-3" class="hidden text-red-500 text-[10px] font-black text-center bg-red-50 py-3 rounded-2xl border border-red-100 uppercase tracking-widest"></div>
 
                         <button type="submit" class="w-full bg-secondary hover:bg-emerald-600 text-white font-black py-5 rounded-[2rem] shadow-xl shadow-secondary/20 transition-all flex items-center justify-center gap-3 mt-4 cursor-pointer active:scale-[0.98]">
                             Complete Setup <i class="fas fa-check-double rotate-3 group-hover:rotate-0 transition-transform"></i>
@@ -260,11 +239,10 @@
 
     <script>
         let currentStep = 1;
-        const totalSteps = 4;
+        const totalSteps = 3;
         const titles = [
             "Welcome & Restore",
             "Developer Verification",
-            "Machine Licensing",
             "System Setup & Admin"
         ];
 
@@ -274,9 +252,6 @@
                 currentStep++;
                 document.getElementById(`step-${currentStep}`).classList.remove('hidden');
                 updateProgress();
-                
-                // Special handling for Step 3: Fetch MAC
-                if (currentStep === 3) fetchMacAddress();
             }
         }
 
@@ -376,53 +351,6 @@
             btn.innerHTML = 'Verify Developer <i class="fas fa-arrow-right"></i>';
         }
 
-        // Logic for Step 3: Licensing
-        function fetchMacAddress() {
-            // Usually we'd have an API to get current MAC
-            // For now, let's call a minimal API to get machine info
-            fetch('api/get_machine_info.php')
-                .then(r => r.json())
-                .then(data => {
-                    document.getElementById('mac-address').value = data.mac || 'UNKNOWN-MAC';
-                });
-        }
-
-        async function activateLicense(e) {
-            e.preventDefault();
-            const btn = e.target.querySelector('button');
-            const originalHtml = btn.innerHTML;
-            
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Activating...';
-            
-            const mac = document.getElementById('mac-address').value;
-            const fd = new FormData();
-            fd.append('mac_address', mac);
-            
-            try {
-                const res = await fetch('api/installer_actions.php?action=activate_license', { method: 'POST', body: fd });
-                const text = await res.text();
-                let data;
-                try {
-                    data = JSON.parse(text);
-                } catch(e) {
-                    throw new Error("Invalid server response: " + text.substring(0, 100));
-                }
-                
-                if (data.success) {
-                    nextStep();
-                } else {
-                    alert("Activation Error: " + (data.message || "Unknown error"));
-                }
-            } catch(e) {
-                console.error("Activation Error:", e);
-                alert("Network or System Error: " + e.message);
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-            }
-        }
-
         // Preview Logo
         function previewLogo(input) {
             if (input.files && input.files[0]) {
@@ -443,7 +371,7 @@
             e.preventDefault();
             const btn = e.target.querySelector('button');
             const originalHtml = btn.innerHTML;
-            const errorDiv = document.getElementById('error-step-4');
+            const errorDiv = document.getElementById('error-step-3');
             
             errorDiv.classList.add('hidden');
             btn.disabled = true;

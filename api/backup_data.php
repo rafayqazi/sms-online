@@ -12,7 +12,7 @@ if (!isAdmin() && !isSuperAdmin()) {
 $settings = $db->getSchoolSettings();
 $schoolName = preg_replace('/[^a-zA-Z0-9_-]/', '_', $settings['school_name'] ?? 'School');
 $zipFilename = $schoolName . '_Backup_' . date('Y-m-d_H-i-s') . '.zip';
-$tempZip = __DIR__ . '/../data/temp_backup_' . uniqid() . '.zip';
+$tempZip = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'sms_backup_' . uniqid('', true) . '.zip';
 
 // Create ZIP
 $zip = new ZipArchive();
@@ -21,21 +21,13 @@ if ($zip->open($tempZip, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== TRUE) {
     die(json_encode(['error' => 'Cannot create ZIP file']));
 }
 
-// Function to add directory to ZIP
 function addDirectoryToZip($zip, $dirPath, $zipPath = '') {
     if (!is_dir($dirPath)) return 0;
-    
-    // Files to exclude from backup
-    $excludedFiles = ['license.php', 'settings.json'];
-    
     $count = 0;
     $items = scandir($dirPath);
     
     foreach ($items as $item) {
         if ($item == '.' || $item == '..') continue;
-        
-        // Skip excluded files
-        if (in_array($item, $excludedFiles)) continue;
         
         $fullPath = $dirPath . DIRECTORY_SEPARATOR . $item;
         $zipItemPath = $zipPath ? $zipPath . '/' . $item : $item;
@@ -53,12 +45,28 @@ function addDirectoryToZip($zip, $dirPath, $zipPath = '') {
     return $count;
 }
 
-// Add data folder
-$dataDir = __DIR__ . '/../data';
+// Export MySQL data sets in CSV format for portability.
+$zip->addEmptyDir('data');
 $dataCount = 0;
-if (is_dir($dataDir)) {
-    $zip->addEmptyDir('data');
-    $dataCount = addDirectoryToZip($zip, $dataDir, 'data');
+foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+    $contents = file_get_contents(MysqlCsvStorage::path($dataset));
+    if ($contents === false || !$zip->addFromString('data/' . $dataset, $contents)) {
+        $zip->close();
+        @unlink($tempZip);
+        http_response_code(500);
+        header('Content-Type: application/json');
+        die(json_encode(['error' => 'Could not add MySQL data to backup.']));
+    }
+    $dataCount++;
+}
+foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
+    if (!$zip->addFromString('data/' . $key . '.json', $contents)) {
+        $zip->close();
+        @unlink($tempZip);
+        http_response_code(500);
+        header('Content-Type: application/json');
+        die(json_encode(['error' => 'Could not add MySQL configuration to backup.']));
+    }
 }
 
 // Add uploads folder

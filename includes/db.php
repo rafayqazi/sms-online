@@ -1,13 +1,11 @@
 <?php
 date_default_timezone_set('Asia/Karachi'); // Set timezone to Pakistan/Karachi
 
-require_once __DIR__ . '/license.php';
+require_once __DIR__ . '/MysqlCsvStorage.php';
 require_once __DIR__ . '/install_check.php';
-License::checkAndRedirect();
 
 // Maintenance Mode Check
-$settingsFile = __DIR__ . '/../data/settings.json';
-$settingsCsvFile = __DIR__ . '/../data/settings.csv';
+$settingsCsvFile = MysqlCsvStorage::path('settings.csv');
 $settings = [];
 $settingsLoaded = false;
 if (file_exists($settingsCsvFile) && ($handle = fopen($settingsCsvFile, 'r')) !== false) {
@@ -23,9 +21,6 @@ if (file_exists($settingsCsvFile) && ($handle = fopen($settingsCsvFile, 'r')) !=
             $settingsLoaded = true;
         }
     }
-}
-if (!$settingsLoaded && file_exists($settingsFile)) {
-    $settings = json_decode(file_get_contents($settingsFile), true);
 }
 if (is_array($settings) && in_array($settings['maintenance_mode'] ?? false, [true, 1, '1', 'true'], true)) {
     $currentPage = basename($_SERVER['PHP_SELF']);
@@ -50,7 +45,7 @@ class Database {
 
     public function __construct($file = null) {
         if ($file === null) {
-            $file = __DIR__ . '/../data/database.csv';
+            $file = MysqlCsvStorage::path('database.csv');
         }
         $this->csvFile = $file;
         // New Schema Headers
@@ -63,10 +58,6 @@ class Database {
             'student_status', 'is_repeater', 'graduation_year', 'last_class',
             'caste', 'religion', 'place_of_birth', 'student_group'
         ];
-
-        if (!is_dir(dirname($this->csvFile))) {
-            mkdir(dirname($this->csvFile), 0755, true);
-        }
 
         if (!file_exists($this->csvFile)) {
             $this->writeData([]);
@@ -525,7 +516,7 @@ class Database {
     }
 
     public function getAttendance($date, $class) {
-        $file = __DIR__ . '/../data/attendance.csv';
+        $file = MysqlCsvStorage::path('attendance.csv');
         $attendance = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -544,7 +535,7 @@ class Database {
     }
 
     public function saveAttendance($date, $class, $attendanceData) {
-        $file = __DIR__ . '/../data/attendance.csv';
+        $file = MysqlCsvStorage::path('attendance.csv');
         $allAttendance = [];
         $headers = ['date', 'class', 'student_id', 'status', 'created_at'];
 
@@ -605,7 +596,7 @@ class Database {
     }
 
     public function isTeacherCnicExists($cnic, $excludeId = null) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $handle = @fopen($file, "r");
@@ -628,7 +619,7 @@ class Database {
 
     // Teacher Management
     public function addTeacher($data) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         $headers = [
             'id', 'name', 'father_name', 'gender', 'cnic', 'dob', 'age', 'email', 
             'disability', 'payment_type', 'payment_no', 'iban', 'contact', 
@@ -695,7 +686,7 @@ class Database {
     }
 
     public function getTeacher($id) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -717,7 +708,7 @@ class Database {
     }
 
     public function getAllTeachers() {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         $teachers = [];
         if (!file_exists($file)) return $teachers;
 
@@ -739,7 +730,7 @@ class Database {
         return $teachers;
     }
     public function deleteTeacher($id) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -764,7 +755,7 @@ class Database {
     }
 
     public function deleteTeachers($ids) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -792,7 +783,7 @@ class Database {
     }
 
     public function updateTeacher($id, $data) {
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -863,7 +854,7 @@ class Database {
     }
 
     public function payTeacherSalary($data) {
-        $file = __DIR__ . '/../data/salary_payments.csv';
+        $file = MysqlCsvStorage::path('salary_payments.csv');
         $headers = ['id', 'teacher_id', 'month', 'base_salary', 'deduction', 'net_salary', 'payment_date', 'notes', 'created_at'];
 
         if (!file_exists($file)) {
@@ -898,7 +889,7 @@ class Database {
     }
 
     public function getTeacherSalaryHistory($teacherId) {
-        $file = __DIR__ . '/../data/salary_payments.csv';
+        $file = MysqlCsvStorage::path('salary_payments.csv');
         $history = [];
         if (!file_exists($file)) return $history;
 
@@ -915,7 +906,7 @@ class Database {
 
     public function getTeacherSalaryStatus($month) {
         $teachers = $this->getAllTeachers();
-        $file = __DIR__ . '/../data/salary_payments.csv';
+        $file = MysqlCsvStorage::path('salary_payments.csv');
         $paidTeachers = [];
 
         if (file_exists($file)) {
@@ -943,7 +934,7 @@ class Database {
     }
 
     public function getTotalPaidSalaries($month) {
-        $file = __DIR__ . '/../data/salary_payments.csv';
+        $file = MysqlCsvStorage::path('salary_payments.csv');
         $total = 0;
         if (!file_exists($file)) return 0;
 
@@ -959,7 +950,7 @@ class Database {
     }
 
     public function getAttendanceStats() {
-        $file = __DIR__ . '/../data/attendance.csv';
+        $file = MysqlCsvStorage::path('attendance.csv');
         $todayDate = date('Y-m-d');
         
         $stats = [
@@ -1079,7 +1070,7 @@ class Database {
     }
 
     public function getStudentsByAttendanceStatus($status) {
-        $attendanceFile = __DIR__ . '/../data/attendance.csv';
+        $attendanceFile = MysqlCsvStorage::path('attendance.csv');
         $students = [];
         
         if (!file_exists($attendanceFile)) return $students;
@@ -1144,32 +1135,68 @@ class Database {
 
     public function backupData() {
         $backupDir = __DIR__ . '/../backups/' . date('Y-m-d_H-i-s');
-        if (!file_exists($backupDir)) {
-            mkdir($backupDir, 0777, true);
+        if (!is_dir($backupDir) && !mkdir($backupDir, 0755, true) && !is_dir($backupDir)) {
+            error_log('Unable to create backup directory: ' . $backupDir);
+            return false;
         }
 
-        // Backup CSVs
+        foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+            $contents = file_get_contents(MysqlCsvStorage::path($dataset));
+            if ($contents === false || file_put_contents($backupDir . '/' . $dataset, $contents) === false) {
+                error_log('Unable to back up MySQL data set: ' . $dataset);
+                return false;
+            }
+        }
+        foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
+            if (file_put_contents($backupDir . '/' . $key . '.json', $contents) === false) {
+                error_log('Unable to back up MySQL configuration: ' . $key);
+                return false;
+            }
+        }
+
         $dataDir = __DIR__ . '/../data';
-        $files = glob($dataDir . '/*.csv');
-        foreach ($files as $file) {
-            copy($file, $backupDir . '/' . basename($file));
+        $excelFiles = is_dir($dataDir) ? glob($dataDir . '/*.xlsx') : [];
+        if ($excelFiles === false) {
+            error_log('Unable to list application Excel files for backup.');
+            return false;
         }
-        // Backup Excel if exists
-        $excelFiles = glob($dataDir . '/*.xlsx');
         foreach ($excelFiles as $file) {
-            copy($file, $backupDir . '/' . basename($file));
+            if (!copy($file, $backupDir . '/' . basename($file))) {
+                error_log('Unable to back up file: ' . $file);
+                return false;
+            }
         }
 
-        // Backup Uploads
         $uploadsDir = __DIR__ . '/../uploads';
         $backupUploadsDir = $backupDir . '/uploads';
         if (file_exists($uploadsDir)) {
-            mkdir($backupUploadsDir, 0777, true);
-            $uploadFiles = glob($uploadsDir . '/*');
-            foreach ($uploadFiles as $file) {
-                if (is_file($file)) {
-                    copy($file, $backupUploadsDir . '/' . basename($file));
+            $copyDirectory = function ($source, $destination) use (&$copyDirectory) {
+                if (!is_dir($destination) && !mkdir($destination, 0755, true) && !is_dir($destination)) {
+                    return false;
                 }
+                $items = scandir($source);
+                if ($items === false) {
+                    return false;
+                }
+                foreach ($items as $item) {
+                    if ($item === '.' || $item === '..') {
+                        continue;
+                    }
+                    $sourcePath = $source . DIRECTORY_SEPARATOR . $item;
+                    $destinationPath = $destination . DIRECTORY_SEPARATOR . $item;
+                    if (is_dir($sourcePath)) {
+                        if (!$copyDirectory($sourcePath, $destinationPath)) {
+                            return false;
+                        }
+                    } elseif (is_file($sourcePath) && !copy($sourcePath, $destinationPath)) {
+                        return false;
+                    }
+                }
+                return true;
+            };
+            if (!$copyDirectory($uploadsDir, $backupUploadsDir)) {
+                error_log('Unable to back up uploads directory.');
+                return false;
             }
         }
         return true;
@@ -1195,10 +1222,16 @@ class Database {
         return rmdir($dir);
     };
 
-    // 1. Completely delete data directory
-    $dataDir = __DIR__ . '/../data';
-    if (is_dir($dataDir)) {
-        $deleteDirectory($dataDir);
+    // 1. Clear application records from MySQL.
+    foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+        if (!MysqlCsvStorage::deleteDataset($dataset)) {
+            error_log('Unable to reset MySQL data set: ' . $dataset);
+            return false;
+        }
+    }
+    if (!MysqlCsvStorage::clearAppConfigs()) {
+        error_log('Unable to reset MySQL application configuration.');
+        return false;
     }
 
     // 2. Completely delete uploads directory
@@ -1368,7 +1401,7 @@ class Database {
     }
 
     public function createUserRole($teacherId, $role, $username, $password, $classes = [], $profileImage = '') {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         $headers = ['id', 'teacher_id', 'role', 'username', 'password_hash', 'assigned_classes', 'profile_image', 'created_at', 'updated_at'];
 
         // Create file with headers if it doesn't exist
@@ -1428,7 +1461,7 @@ class Database {
     }
 
     public function getUserRoleByUsername($username) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -1448,7 +1481,7 @@ class Database {
     }
 
     public function getUserRoleByTeacherId($teacherId) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -1468,7 +1501,7 @@ class Database {
     }
 
     public function updateUserRole($teacherId, $role, $username, $password, $classes = [], $profileImage = null) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1527,7 +1560,7 @@ class Database {
     }
 
     public function updateUserRoleById($id, $role, $username, $password, $classes = [], $profileImage = null) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1588,7 +1621,7 @@ class Database {
     }
 
     public function deleteUserRole($teacherId) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1624,7 +1657,7 @@ class Database {
     }
 
     public function deleteUserRoleById($id) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1659,7 +1692,7 @@ class Database {
     }
 
     public function getAllUserRoles() {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         $userRoles = [];
         if (!file_exists($file)) return $userRoles;
 
@@ -1679,7 +1712,7 @@ class Database {
     }
 
     public function isUsernameExists($username, $excludeTeacherId = null) {
-        $file = __DIR__ . '/../data/user_roles.csv';
+        $file = MysqlCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return false;
 
         $handle = @fopen($file, "r");
@@ -1702,7 +1735,7 @@ class Database {
 
     // Messaging System Methods
     public function sendMessage($senderId, $senderType, $receiverId, $receiverType, $message) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         $headers = ['id', 'sender_id', 'sender_type', 'receiver_id', 'receiver_type', 'message', 'created_at', 'is_read'];
 
         // Create file with headers if it doesn't exist
@@ -1745,7 +1778,7 @@ class Database {
     }
 
     public function getConversation($userId1, $userId2) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         $messages = [];
         if (!file_exists($file)) return $messages;
 
@@ -1788,7 +1821,7 @@ class Database {
     }
 
     public function getAllConversations() {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         $conversations = [];
         if (!file_exists($file)) return $conversations;
 
@@ -1880,7 +1913,7 @@ class Database {
     }
 
     public function markMessagesAsRead($userId, $otherUserId) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -1913,7 +1946,7 @@ class Database {
     }
 
     public function deleteMessage($messageId) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -1938,7 +1971,7 @@ class Database {
     }
 
     public function deleteConversation($userId1, $userId2) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -1982,7 +2015,7 @@ class Database {
     }
 
     public function getUnreadMessageCount($userId) {
-        $file = __DIR__ . '/../data/messages.csv';
+        $file = MysqlCsvStorage::path('messages.csv');
         if (!file_exists($file)) return 0;
 
         $count = 0;
@@ -2002,7 +2035,7 @@ class Database {
 
     // Result Management Methods
     public function addResult($resultData) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         $headers = [
             'id', 'student_id', 'class', 'exam_type', 'year',
             'english', 'math', 'social_studies', 'general_science', 'mt', 'islamiyat', 'nmt', 
@@ -2070,7 +2103,7 @@ class Database {
     }
 
     public function updateResult($id, $resultData) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2150,7 +2183,7 @@ class Database {
     }
 
     public function deleteResult($resultId) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2179,7 +2212,7 @@ class Database {
     }
 
     public function resetClassResults($class, $examType, $year) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2312,7 +2345,7 @@ class Database {
     }
 
     public function getResults($class, $examType, $year) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         $results = [];
         if (!file_exists($file)) return $results;
 
@@ -2339,7 +2372,7 @@ class Database {
     }
 
     public function getStudentResult($studentId, $examType, $year) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -2416,17 +2449,16 @@ class Database {
     }
 
     private function readSubjectConfigFile() {
-        $file = __DIR__ . '/../data/subject_config.json';
-        if (!file_exists($file)) {
-            return [];
-        }
-        $config = json_decode(file_get_contents($file), true);
+        $storedConfig = MysqlCsvStorage::getAppConfig('subject_config');
+        $config = $storedConfig === null ? [] : json_decode($storedConfig, true);
         return is_array($config) ? $config : [];
     }
 
     private function writeSubjectConfigFile($config) {
-        $file = __DIR__ . '/../data/subject_config.json';
-        file_put_contents($file, json_encode($config, JSON_PRETTY_PRINT));
+        $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
+        if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_config', $encodedConfig)) {
+            throw new RuntimeException('Unable to save subject configuration to MySQL.');
+        }
     }
 
     public function getActiveSubjectKeys($class, $examType, $year) {
@@ -2497,12 +2529,8 @@ class Database {
     }
 
     public function removeSubjectMaxMark($class, $examType, $year, $subjectKey) {
-        $file = __DIR__ . '/../data/subject_max_marks.json';
-        if (!file_exists($file)) {
-            return;
-        }
-
-        $config = json_decode(file_get_contents($file), true);
+        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $config = $storedConfig === null ? null : json_decode($storedConfig, true);
         if (!is_array($config)) {
             return;
         }
@@ -2510,7 +2538,10 @@ class Database {
         $storageKey = $this->getSubjectConfigStorageKey($class, $examType, $year);
         if (isset($config[$storageKey][$subjectKey])) {
             unset($config[$storageKey][$subjectKey]);
-            file_put_contents($file, json_encode($config, JSON_PRETTY_PRINT));
+            $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
+            if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
+                throw new RuntimeException('Unable to save subject maximum marks to MySQL.');
+            }
         }
     }
 
@@ -2520,12 +2551,8 @@ class Database {
             $defaults[$key] = 100;
         }
 
-        $file = __DIR__ . '/../data/subject_max_marks.json';
-        if (!file_exists($file)) {
-            return $defaults;
-        }
-
-        $config = json_decode(file_get_contents($file), true);
+        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $config = $storedConfig === null ? null : json_decode($storedConfig, true);
         if (!is_array($config)) {
             return $defaults;
         }
@@ -2539,13 +2566,10 @@ class Database {
     }
 
     public function saveSubjectMaxMarks($class, $examType, $year, $marks) {
-        $file = __DIR__ . '/../data/subject_max_marks.json';
-        $config = [];
-        if (file_exists($file)) {
-            $decoded = json_decode(file_get_contents($file), true);
-            if (is_array($decoded)) {
-                $config = $decoded;
-            }
+        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $config = $storedConfig === null ? [] : json_decode($storedConfig, true);
+        if (!is_array($config)) {
+            $config = [];
         }
 
         $key = "{$class}_{$examType}_{$year}";
@@ -2558,7 +2582,10 @@ class Database {
         }
 
         $config[$key] = $cleaned;
-        file_put_contents($file, json_encode($config, JSON_PRETTY_PRINT));
+        $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
+        if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
+            throw new RuntimeException('Unable to save subject maximum marks to MySQL.');
+        }
         return true;
     }
 
@@ -2668,7 +2695,7 @@ class Database {
     }
 
     public function saveExamAttendance($examName, $class, $subject, $date, $attendanceData, $time = '') {
-        $file = __DIR__ . '/../data/exam_attendance.csv';
+        $file = MysqlCsvStorage::path('exam_attendance.csv');
         $allAttendance = [];
         $headers = ['exam_name', 'class', 'subject', 'date', 'student_id', 'status', 'created_at', 'time'];
 
@@ -2707,7 +2734,7 @@ class Database {
     }
 
     public function getExamsByClass($class) {
-        $file = __DIR__ . '/../data/exam_attendance.csv';
+        $file = MysqlCsvStorage::path('exam_attendance.csv');
         $exams = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2725,7 +2752,7 @@ class Database {
     }
 
     public function getExamSchedule($examName, $class) {
-        $file = __DIR__ . '/../data/exam_attendance.csv';
+        $file = MysqlCsvStorage::path('exam_attendance.csv');
         $schedule = []; // subject => ['date' => ..., 'time' => ...]
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2751,7 +2778,7 @@ class Database {
 
 
     public function getExamAttendance($examName, $class, $subject) {
-        $file = __DIR__ . '/../data/exam_attendance.csv';
+        $file = MysqlCsvStorage::path('exam_attendance.csv');
         $attendance = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2769,8 +2796,7 @@ class Database {
         return $attendance;
     }
     public function getSchoolSettings() {
-        $file = __DIR__ . '/../data/settings.csv';
-        $legacyFile = __DIR__ . '/../data/settings.json';
+        $file = MysqlCsvStorage::path('settings.csv');
         $defaults = [
             "school_name" => "AR SOFTWARE SOLUTIONS",
             "address_tagline" => "",
@@ -2804,14 +2830,6 @@ class Database {
         }
 
         $data = $defaults;
-        if (file_exists($legacyFile)) {
-            $legacyData = json_decode(file_get_contents($legacyFile), true);
-            if (is_array($legacyData)) {
-                $data = array_merge($data, $legacyData);
-            } else {
-                error_log('Could not decode legacy school settings JSON: ' . $legacyFile);
-            }
-        }
 
         if (!$this->writeSchoolSettingsCsv($file, $data)) {
             error_log('Could not initialize school settings CSV: ' . $file);
@@ -2820,7 +2838,7 @@ class Database {
     }
 
     public function updateSchoolSettings($data) {
-        $file = __DIR__ . '/../data/settings.csv';
+        $file = MysqlCsvStorage::path('settings.csv');
         $current = array_merge($this->getSchoolSettings(), $data);
         return $this->writeSchoolSettingsCsv($file, $current);
     }
@@ -2899,7 +2917,7 @@ class Database {
 
     // --- Category Methods ---
     public function getCategories() {
-        $file = __DIR__ . '/../data/inventory_categories.csv';
+        $file = MysqlCsvStorage::path('inventory_categories.csv');
         $categories = [];
         if (!file_exists($file)) return $categories;
 
@@ -2921,7 +2939,7 @@ class Database {
     }
 
     public function addCategory($name, $description) {
-        $file = __DIR__ . '/../data/inventory_categories.csv';
+        $file = MysqlCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         
         // Auto-increment ID
@@ -2946,7 +2964,7 @@ class Database {
     }
 
     public function deleteCategory($id) {
-        $file = __DIR__ . '/../data/inventory_categories.csv';
+        $file = MysqlCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         
         $newCategories = array_filter($categories, function($cat) use ($id) {
@@ -2963,7 +2981,7 @@ class Database {
     }
 
     public function updateCategory($id, $name, $description) {
-        $file = __DIR__ . '/../data/inventory_categories.csv';
+        $file = MysqlCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         $headers = ['id','name','description','created_at'];
         
@@ -2992,7 +3010,7 @@ class Database {
 
     // --- Inventory Item Methods ---
     public function getInventory($filters = []) {
-        $file = __DIR__ . '/../data/inventory.csv';
+        $file = MysqlCsvStorage::path('inventory.csv');
         $inventory = [];
         if (!file_exists($file)) return $inventory;
 
@@ -3041,7 +3059,7 @@ class Database {
     }
 
     public function addInventory($data) {
-        $file = __DIR__ . '/../data/inventory.csv';
+        $file = MysqlCsvStorage::path('inventory.csv');
         
         // Get Last ID (robust read)
         $rows = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -3076,7 +3094,7 @@ class Database {
     }
 
     public function updateInventory($id, $data) {
-        $file = __DIR__ . '/../data/inventory.csv';
+        $file = MysqlCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
 
@@ -3117,7 +3135,7 @@ class Database {
         return false;
     }
     public function moveToDeadStock($id, $qty, $reason, $date, $remarks) {
-        $file = __DIR__ . '/../data/inventory.csv';
+        $file = MysqlCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
         
@@ -3175,7 +3193,7 @@ class Database {
         return $this->updateInventory($newId, $deadStockData);
     }
     public function deleteInventory($id) {
-        $file = __DIR__ . '/../data/inventory.csv';
+        $file = MysqlCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
 
@@ -3197,7 +3215,7 @@ class Database {
 
     // Class Management Methods
     public function getClasses() {
-        $file = __DIR__ . '/../data/classes.csv';
+        $file = MysqlCsvStorage::path('classes.csv');
         $classes = [];
         if (!file_exists($file)) {
             $defaultClassNames = [
@@ -3291,7 +3309,7 @@ class Database {
     }
 
     public function updateClasses($updatedClasses, $targetId = null, $newOrder = null) {
-        $file = __DIR__ . '/../data/classes.csv';
+        $file = MysqlCsvStorage::path('classes.csv');
         
         // If a new order is specified for a target, shift others IN THE SAME STAGE
         if ($targetId !== null && $newOrder !== null) {
@@ -3361,7 +3379,7 @@ class Database {
     }
 
     public function getToppers($limit = 3) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3483,7 +3501,7 @@ class Database {
     }
 
     public function saveTeacherAttendance($date, $attendanceData) {
-        $file = __DIR__ . '/../data/teacher_attendance.csv';
+        $file = MysqlCsvStorage::path('teacher_attendance.csv');
         $rows = [];
         $headers = ['date', 'teacher_id', 'status', 'created_at', 'remarks'];
         
@@ -3514,7 +3532,7 @@ class Database {
     }
 
     public function getTeacherAttendance($date) {
-        $file = __DIR__ . '/../data/teacher_attendance.csv';
+        $file = MysqlCsvStorage::path('teacher_attendance.csv');
         $attendance = [];
         if (!file_exists($file)) return $attendance;
 
@@ -3530,7 +3548,7 @@ class Database {
     }
 
     public function getTeacherAttendanceReport($startDate, $endDate) {
-        $file = __DIR__ . '/../data/teacher_attendance.csv';
+        $file = MysqlCsvStorage::path('teacher_attendance.csv');
         $report = [];
         if (!file_exists($file)) return $report;
 
@@ -3553,7 +3571,7 @@ class Database {
     }
 
     public function getTopAttendancePerformers($limit = 3) {
-        $file = __DIR__ . '/../data/attendance.csv';
+        $file = MysqlCsvStorage::path('attendance.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3616,7 +3634,7 @@ class Database {
     }
 
     public function getClassPerformanceStats($limit = 3) {
-        $file = __DIR__ . '/../data/results.csv';
+        $file = MysqlCsvStorage::path('results.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3688,7 +3706,7 @@ class Database {
         if (self::$fee_structure_cache !== null) {
             return self::$fee_structure_cache;
         }
-        $file = __DIR__ . '/../data/fee_structure.csv';
+        $file = MysqlCsvStorage::path('fee_structure.csv');
         $structure = [];
         if (file_exists($file)) {
             if (($handle = fopen($file, "r")) !== FALSE) {
@@ -3713,7 +3731,7 @@ class Database {
 
     public function updateFeeStructure($data) {
         self::$fee_structure_cache = null;
-        $file = __DIR__ . '/../data/fee_structure.csv';
+        $file = MysqlCsvStorage::path('fee_structure.csv');
         $fp = fopen($file, 'w');
         fputcsv($fp, ['class_name', 'monthly_fee', 'admission_fee', 'exam_fee', 'updated_at']);
         foreach ($data as $class => $fees) {
@@ -3733,7 +3751,7 @@ class Database {
         if (self::$student_custom_fees_cache !== null) {
             return self::$student_custom_fees_cache;
         }
-        $file = __DIR__ . '/../data/student_custom_fees.csv';
+        $file = MysqlCsvStorage::path('student_custom_fees.csv');
         $map = [];
         if (file_exists($file)) {
             if (($handle = fopen($file, "r")) !== FALSE) {
@@ -3802,7 +3820,7 @@ class Database {
     }
 
     private function writeStudentCustomFees($map) {
-        $file = __DIR__ . '/../data/student_custom_fees.csv';
+        $file = MysqlCsvStorage::path('student_custom_fees.csv');
         $dir = dirname($file);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
@@ -3824,7 +3842,7 @@ class Database {
 
     public function recordFeePayment($data) {
         self::$fee_collections_cache = null;
-        $file = __DIR__ . '/../data/fee_collections.csv';
+        $file = MysqlCsvStorage::path('fee_collections.csv');
         // Column order MUST match CSV header: id,gr_no,month_for,amount_paid,discount,payment_method,notes,admission_fee,exam_fee,other_fee,other_label,tuition_fee,payment_date
         
         $headers = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
@@ -3875,7 +3893,7 @@ class Database {
 
     public function updateFeePayment($id, $data) {
         self::$fee_collections_cache = null;
-        $file = __DIR__ . '/../data/fee_collections.csv';
+        $file = MysqlCsvStorage::path('fee_collections.csv');
         // Column order matches CSV header: id,gr_no,month_for,amount_paid,discount,payment_method,notes,admission_fee,exam_fee,other_fee,other_label,tuition_fee,payment_date
         $headers = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
         
@@ -3970,7 +3988,7 @@ class Database {
 
     public function deleteFeePayment($id) {
         self::$fee_collections_cache = null;
-        $file = __DIR__ . '/../data/fee_collections.csv';
+        $file = MysqlCsvStorage::path('fee_collections.csv');
         if (!file_exists($file)) return false;
 
         $temp = [];
@@ -4001,7 +4019,7 @@ class Database {
 
     public function clearStudentDebt($gr_no) {
         self::$fee_collections_cache = null;
-        $file = __DIR__ . '/../data/fee_collections.csv';
+        $file = MysqlCsvStorage::path('fee_collections.csv');
         if (!file_exists($file)) return false;
 
         $temp = [];
@@ -4058,7 +4076,7 @@ class Database {
 
     public function getFeeCollections($filters = []) {
         if (self::$fee_collections_cache === null) {
-            $file = __DIR__ . '/../data/fee_collections.csv';
+            $file = MysqlCsvStorage::path('fee_collections.csv');
             $defaultHeaders = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
             $collections = [];
             if (file_exists($file)) {
@@ -4442,7 +4460,7 @@ class Database {
         $raw_cnic = str_replace('-', '', $cnic);
         if (empty($raw_cnic)) return false;
 
-        $file = __DIR__ . '/../data/teachers.csv';
+        $file = MysqlCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $handle = fopen($file, "r");
@@ -4465,7 +4483,7 @@ class Database {
     }
 
     public function getParentCredentials() {
-        $file = __DIR__ . '/../data/parent_credentials.csv';
+        $file = MysqlCsvStorage::path('parent_credentials.csv');
         if (!file_exists($file)) return [];
         
         $credentials = [];
@@ -4485,7 +4503,7 @@ class Database {
     }
 
     public function saveParentPassword($cnic, $password) {
-        $file = __DIR__ . '/../data/parent_credentials.csv';
+        $file = MysqlCsvStorage::path('parent_credentials.csv');
         $credentials = $this->getParentCredentials();
         $raw_cnic = str_replace('-', '', $cnic);
         
@@ -4522,7 +4540,7 @@ class Database {
     }
 
     public function getStudentAttendanceHistory($studentId) {
-        $attendanceFile = __DIR__ . '/../data/attendance.csv';
+        $attendanceFile = MysqlCsvStorage::path('attendance.csv');
         $history = [];
         
         if (!file_exists($attendanceFile)) return [];
@@ -4552,7 +4570,7 @@ class Database {
     }
 
     public function getStudentResults($studentId) {
-        $resultsFile = __DIR__ . '/../data/results.csv';
+        $resultsFile = MysqlCsvStorage::path('results.csv');
         if (!file_exists($resultsFile)) return [];
 
         $handle = @fopen($resultsFile, "r");
@@ -4572,7 +4590,7 @@ class Database {
     }
 
     public function getParentNotices($cnic) {
-        $noticesFile = __DIR__ . '/../data/parent_notices.csv';
+        $noticesFile = MysqlCsvStorage::path('parent_notices.csv');
         if (!file_exists($noticesFile)) return [];
 
         $handle = @fopen($noticesFile, "r");
@@ -4607,7 +4625,7 @@ class Database {
     }
 
     public function saveParentNotice($data) {
-        $noticesFile = __DIR__ . '/../data/parent_notices.csv';
+        $noticesFile = MysqlCsvStorage::path('parent_notices.csv');
         $isNew = !file_exists($noticesFile);
         
         $handle = fopen($noticesFile, "a");
@@ -4632,7 +4650,7 @@ class Database {
 
     // ==================== EXPENSE CATEGORY METHODS ====================
     public function getExpenseCategories() {
-        $file = __DIR__ . '/../data/expense_categories.csv';
+        $file = MysqlCsvStorage::path('expense_categories.csv');
         $categories = [];
         if (!file_exists($file)) return $categories;
 
@@ -4654,7 +4672,7 @@ class Database {
     }
 
     public function addExpenseCategory($name, $description) {
-        $file = __DIR__ . '/../data/expense_categories.csv';
+        $file = MysqlCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         
         $lastId = 0;
@@ -4678,7 +4696,7 @@ class Database {
     }
 
     public function deleteExpenseCategory($id) {
-        $file = __DIR__ . '/../data/expense_categories.csv';
+        $file = MysqlCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         
         $newCategories = array_filter($categories, function($cat) use ($id) {
@@ -4695,7 +4713,7 @@ class Database {
     }
 
     public function updateExpenseCategory($id, $name, $description) {
-        $file = __DIR__ . '/../data/expense_categories.csv';
+        $file = MysqlCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         $headers = ['id','name','description','created_at'];
         
@@ -4724,7 +4742,7 @@ class Database {
 
     // ==================== EXPENSE METHODS ====================
     public function getExpenses($filters = []) {
-        $file = __DIR__ . '/../data/expenses.csv';
+        $file = MysqlCsvStorage::path('expenses.csv');
         $expenses = [];
         if (!file_exists($file)) return $expenses;
 
@@ -4778,7 +4796,7 @@ class Database {
     }
 
     public function addExpense($data) {
-        $file = __DIR__ . '/../data/expenses.csv';
+        $file = MysqlCsvStorage::path('expenses.csv');
         
         $rows = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $lastId = 0;
@@ -4810,7 +4828,7 @@ class Database {
     }
 
     public function updateExpense($id, $data) {
-        $file = __DIR__ . '/../data/expenses.csv';
+        $file = MysqlCsvStorage::path('expenses.csv');
         $expenses = $this->getExpenses();
         $headers = ['id','category_id','description','amount','expense_date','payment_method','vendor','receipt_ref','notes','created_at'];
 
@@ -4843,7 +4861,7 @@ class Database {
     }
 
     public function deleteExpense($id) {
-        $file = __DIR__ . '/../data/expenses.csv';
+        $file = MysqlCsvStorage::path('expenses.csv');
         $expenses = $this->getExpenses();
         $headers = ['id','category_id','description','amount','expense_date','payment_method','vendor','receipt_ref','notes','created_at'];
 

@@ -11,7 +11,6 @@ if (session_status() === PHP_SESSION_NONE) {
 
 require_once '../includes/functions.php';
 require_once '../includes/db.php';
-require_once '../includes/license.php';
 require_once '../includes/install_check.php';
 
 header('Content-Type: application/json');
@@ -65,7 +64,10 @@ try {
     }
 
     $zipPath = $_FILES['backup_file']['tmp_name'];
-    $projectRoot = realpath(__DIR__ . '/../') . DIRECTORY_SEPARATOR;
+    $projectRoot = realpath(__DIR__ . '/../');
+    if ($projectRoot === false) {
+        throw new Exception('Could not resolve application directory.');
+    }
 
     if (!class_exists('ZipArchive')) {
         throw new Exception('PHP ZipArchive extension is not enabled. Please enable it in php.ini.');
@@ -77,32 +79,79 @@ try {
         throw new Exception('Could not open ZIP file (error code: ' . $openResult . '). It might be corrupted.');
     }
 
-    // Create data and uploads directories if they don't exist
-    $dataDir = $projectRoot . 'data';
-    $uploadsDir = $projectRoot . 'uploads';
-    
-    if (!is_dir($dataDir)) {
-        mkdir($dataDir, 0777, true);
+    $uploadsDir = $projectRoot . DIRECTORY_SEPARATOR . 'uploads';
+    if (!is_dir($uploadsDir) && !mkdir($uploadsDir, 0755, true) && !is_dir($uploadsDir)) {
+        throw new Exception('Could not create uploads directory.');
     }
-    if (!is_dir($uploadsDir)) {
-        mkdir($uploadsDir, 0777, true);
-    }
-    
-    if (!$zip->extractTo($projectRoot)) {
-        $zip->close();
-        throw new Exception('Failed to extract backup file. Check directory permissions.');
-    }
-    
-    $zip->close();
 
-    // Auto-activate license if missing after restore
-    if (!License::isLicensed()) {
-        $currentMac = License::getMacAddress();
-        if ($currentMac && $currentMac !== 'Unknown') {
-            License::activate($currentMac);
+    $restoredDatasets = 0;
+    for ($index = 0; $index < $zip->numFiles; $index++) {
+        $entryName = $zip->getNameIndex($index);
+        if ($entryName === false || substr($entryName, -1) === '/') {
+            continue;
+        }
+
+        if (preg_match('#^data/([a-zA-Z0-9_.-]+\\.csv)$#', $entryName, $matches)) {
+            $contents = $zip->getFromIndex($index);
+            if ($contents === false || file_put_contents(MysqlCsvStorage::path($matches[1]), $contents) === false) {
+                throw new Exception('Could not restore database data set: ' . $matches[1]);
+            }
+            $restoredDatasets++;
+            continue;
+        }
+
+        if (preg_match('#^data/(subject_config|subject_max_marks)\\.json$#', $entryName, $matches)) {
+            $contents = $zip->getFromIndex($index);
+            if ($contents === false || !is_array(json_decode($contents, true)) ||
+                !MysqlCsvStorage::setAppConfig($matches[1], $contents)) {
+                throw new Exception('Could not restore MySQL configuration: ' . $matches[1]);
+            }
+            continue;
+        }
+
+        if (strpos($entryName, 'uploads/') !== 0) {
+            continue;
+        }
+
+        $relativePath = substr($entryName, strlen('uploads/'));
+        $segments = explode('/', str_replace('\\', '/', $relativePath));
+        if (
+            $relativePath === '' ||
+            strpos($relativePath, "\0") !== false ||
+            preg_match('/^[a-zA-Z]:/', $relativePath) ||
+            in_array('', $segments, true) ||
+            in_array('.', $segments, true) ||
+            in_array('..', $segments, true)
+        ) {
+            throw new Exception('Backup contains an invalid uploads path.');
+        }
+
+        $targetPath = $uploadsDir . DIRECTORY_SEPARATOR . implode(DIRECTORY_SEPARATOR, $segments);
+        $targetDirectory = dirname($targetPath);
+        if (!is_dir($targetDirectory) && !mkdir($targetDirectory, 0755, true) && !is_dir($targetDirectory)) {
+            throw new Exception('Could not create restored uploads directory.');
+        }
+        $resolvedDirectory = realpath($targetDirectory);
+        if (
+            $resolvedDirectory === false ||
+            ($resolvedDirectory !== $uploadsDir && strpos($resolvedDirectory, $uploadsDir . DIRECTORY_SEPARATOR) !== 0) ||
+            is_link($targetPath)
+        ) {
+            throw new Exception('Backup contains an unsafe uploads path.');
+        }
+
+        $contents = $zip->getFromIndex($index);
+        if ($contents === false || file_put_contents($targetPath, $contents) === false) {
+            throw new Exception('Could not restore uploaded file.');
         }
     }
-    
+
+    $zip->close();
+
+    if ($restoredDatasets === 0) {
+        throw new Exception('The uploaded backup contains no MySQL data sets.');
+    }
+
     // Clean all output buffers
     while (ob_get_level() > 0) ob_end_clean();
     

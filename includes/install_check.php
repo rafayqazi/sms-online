@@ -2,13 +2,12 @@
 /**
  * Installation Check
  * 
- * Verifies if the system is fully installed.
- * Redirects to install.php if crucial data files are missing.
+ * Verifies if the MySQL data store is initialized.
+ * Redirects to install.php when the core data set is missing.
  */
 
 function isInstalled() {
-    $dbFile = __DIR__ . '/../data/database.csv';
-    return file_exists($dbFile);
+    return MysqlCsvStorage::isInstalled();
 }
 
 // Global Redirect Logic
@@ -19,7 +18,7 @@ $inPagesDir = (strpos($_SERVER['PHP_SELF'], '/pages/') !== false);
 $prefix = ($inPagesDir || $inApiDir) ? '../' : '';
 
 // Pages that are allowed even if not installed
-$allowedPages = ['install.php', 'installer_actions.php', 'restore_data.php', 'get_machine_info.php'];
+$allowedPages = ['install.php', 'installer_actions.php', 'restore_data.php'];
 
 if (!isInstalled()) {
     if (!in_array($currentPage, $allowedPages) && !$inApiDir) {
@@ -27,15 +26,6 @@ if (!isInstalled()) {
         exit();
     }
 } else {
-    // If installed, check for license file separately
-    $licenseFile = __DIR__ . '/../data/license.php';
-    if (!file_exists($licenseFile)) {
-        if (!in_array($currentPage, $allowedPages) && $currentPage !== 'license_error.php' && !$inApiDir) {
-            header("Location: " . $prefix . "pages/license_error.php");
-            exit();
-        }
-    }
-
     // If installed, prevent access to install.php
     if ($currentPage === 'install.php') {
         header("Location: " . $prefix . "index.php");

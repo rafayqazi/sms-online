@@ -360,19 +360,18 @@ async function runReset() {
     if (await verifyPass(pass, 'resetModal_btn', 'resetModal_error')) {
         btn.innerHTML = '<i class="fas fa-cloud-arrow-down fa-spin"></i> Pre-Reset Backup...';
         
-        // 1. Trigger Auto Backup via a hidden link for maximum compatibility
+        // Trigger the regular backup download before resetting application data.
         const dlLink = document.createElement('a');
-        dlLink.href = '../api/backup_data_auto.php';
+        dlLink.href = '../api/backup_data.php';
         dlLink.target = '_blank';
         document.body.appendChild(dlLink);
         dlLink.click();
         document.body.removeChild(dlLink);
         
-        // 2. Change UI to inform user to wait for download
+        // Allow the browser to start the download before the reset request.
         btn.className = "flex-1 py-4 bg-amber-600 text-white font-black rounded-2xl shadow-lg animate-pulse";
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Wait for Download...';
         
-        // 3. Wipe after a sufficient delay to allow the browser/IDM to start the download
         setTimeout(async () => {
             btn.className = "flex-1 py-4 bg-red-700 text-white font-black rounded-2xl shadow-lg";
             btn.innerHTML = '<i class="fas fa-skull-crossbones animate-bounce"></i> Deleting Data...';

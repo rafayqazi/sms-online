@@ -4,7 +4,7 @@ include '../includes/header.php';
 ?>
 
 <div class="max-w-6xl mx-auto px-4 py-8">
-    <!-- Page Header (Same style as license.php) -->
+    <!-- Page Header -->
     <div class="bg-gradient-to-r from-indigo-700 to-indigo-900 text-white p-8 rounded-2xl shadow-xl mb-10 relative overflow-hidden">
         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="text-center md:text-left">
@@ -24,35 +24,6 @@ include '../includes/header.php';
         <!-- Sidebar: System Info & Warning -->
         <div class="lg:col-span-1 space-y-6">
             <div class="bg-white rounded-2xl shadow-lg border border-indigo-50 overflow-hidden">
-                <div class="bg-indigo-600 p-4 text-white flex items-center gap-3">
-                    <i class="fas fa-shield-alt text-xl"></i>
-                    <h2 class="font-bold uppercase tracking-wider">System License</h2>
-                </div>
-                <div class="p-6">
-                    <div class="space-y-4">
-                        <div class="flex flex-col">
-                            <span class="text-[10px] text-gray-400 uppercase font-black tracking-widest">License Key</span>
-                            <?php 
-                            $actualLicenseData = include '../data/license.php'; 
-                            $displayKey = (is_array($actualLicenseData) && isset($actualLicenseData['license_key'])) ? $actualLicenseData['license_key'] : 'N/A';
-                            $activationDate = (is_array($actualLicenseData) && isset($actualLicenseData['activation_date'])) ? explode(' ', $actualLicenseData['activation_date'])[0] : 'N/A';
-                            ?>
-                            <span class="text-xs font-mono text-gray-600 truncate bg-gray-50 p-2 rounded border border-gray-100 mt-1"><?php echo $displayKey; ?></span>
-                        </div>
-                        <div class="flex items-center justify-between p-3 bg-emerald-50 rounded-xl border border-emerald-100">
-                            <div class="flex items-center gap-2">
-                                <i class="fas fa-check-circle text-emerald-500"></i>
-                                <span class="text-xs font-bold text-emerald-700">System Activated</span>
-                            </div>
-                            <span class="text-[10px] text-emerald-600 font-bold"><?php echo $activationDate; ?></span>
-                        </div>
-                    </div>
-                    <div class="mt-6 pt-6 border-t border-gray-100">
-                        <p class="text-[10px] text-gray-400 text-center uppercase tracking-widest italic">Authorized Build &bull; v2.0</p>
-                    </div>
-                </div>
-            </div>
-
             <!-- Skills Progress -->
             <div class="bg-indigo-900 rounded-2xl p-6 text-white shadow-lg shadow-indigo-200">
                 <h3 class="font-bold mb-4 flex items-center gap-2">

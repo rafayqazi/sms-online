@@ -14,7 +14,7 @@ $bookDb = new BookDatabase();
 
 // Get Teacher Details
 $teacher = null;
-$csvFile = __DIR__ . '/../data/teachers.csv';
+$csvFile = MysqlCsvStorage::path('teachers.csv');
 if (($handle = fopen($csvFile, "r")) !== FALSE) {
     $header = fgetcsv($handle);
     while (($data = fgetcsv($handle)) !== FALSE) {

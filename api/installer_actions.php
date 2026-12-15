@@ -1,6 +1,5 @@
 <?php
 require_once '../includes/db.php';
-require_once '../includes/license.php';
 
 header('Content-Type: application/json');
 
@@ -22,15 +21,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 echo json_encode(['success' => true]);
             } else {
                 echo json_encode(['success' => false, 'message' => 'Invalid installer superuser credentials.']);
-            }
-            break;
-
-        case 'activate_license':
-            $mac = $_POST['mac_address'] ?? '';
-            if ($mac && License::activate($mac)) {
-                echo json_encode(['success' => true]);
-            } else {
-                echo json_encode(['success' => false, 'message' => 'Failed to activate license.']);
             }
             break;
 

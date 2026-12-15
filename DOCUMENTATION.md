@@ -21,7 +21,7 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 
 ### Technology Stack
 - **Backend**: PHP 7.4+
-- **Database**: CSV-based file storage (NoSQL approach)
+- **Database**: MySQL via PDO; existing CSV-shaped datasets are stored in SQL tables
 - **Frontend**: HTML5, TailwindCSS 3.4 (CDN)
 - **JavaScript**: Vanilla JS, Chart.js
 - **Icons**: Font Awesome 6.4.0
@@ -40,7 +40,7 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 ## System Architecture
 
 ### Architecture Pattern
-The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored for flat-file storage:
+The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ```
 ┌─────────────┐
@@ -66,10 +66,9 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored fo
            │
            ↓
 ┌─────────────────────────────┐
-│   CSV Files (Data Layer)     │
-│  - data/database.csv         │
-│  - data/results.csv          │
-│  - data/attendance.csv       │
+│   MySQL Data Layer           │
+│  - includes/MysqlCsvStorage.php│
+│  - MySQL datasets and config │
 └─────────────────────────────┘
 ```
 
@@ -77,7 +76,7 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored fo
 
 ## Database Schema
 
-### Students Table (`database.csv`)
+### Students Dataset (`database.csv` compatibility format)
 | Field | Description |
 |-------|-------------|
 | `id` | Unique Primary Key |
@@ -93,7 +92,7 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored fo
 | `student_status` | 'Active' or 'Alumni' |
 | `semis_code` | School SEMIS Code (Fixed/Configurable) |
 
-### Results Table (`results.csv`)
+### Results Dataset (`results.csv` compatibility format)
 | Field | Description |
 |-------|-------------|
 | `id` | Record ID |
@@ -169,8 +168,7 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored fo
 
 ### 8. Communication & Support
 - **Messaging (`pages/messages.php`)**: Internal chat system between Teachers (Editors) and the Admin.
-- **Licensing (`pages/license.php`)**: Legal ownership and developer information.
-- **Update System**: Automated check for software updates and one-click installation.
+- **Database Configuration**: MySQL connection settings are supplied through environment variables.
 
 ---
 
@@ -186,18 +184,19 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern tailored fo
 - `GET /api/get_defaulters.php?month=YYYY-MM`: Listing pending payments.
 
 ### 3. System & Admin
-- `POST /api/backup_data.php`: Manual backup generation.
-- `GET /api/backup_data_auto.php`: Cron-ready automated backup script.
+- `GET /api/backup_data.php`: Manual backup generation.
 - `POST /api/verify_admin_password.php`: Secure gate for critical actions.
 
 ---
 
 ## Installation Guide
 
-1. **Setup Server**: Install XAMPP or any PHP environment (PHP 7.4+ recommended).
+1. **Setup Server**: Install XAMPP or any PHP environment with PDO MySQL and ZipArchive enabled.
 2. **Clone Project**: Place files in `htdocs` or `www`.
-3. **Permissions**: Ensure `data/` and `uploads/` folders are writable (777 or Read/Write).
-4. **Access**: Navigate to `http://localhost/sms-aqsa`.
+3. **MySQL**: Create a database and configure `SMS_DB_HOST`, `SMS_DB_PORT`, `SMS_DB_NAME`, `SMS_DB_USER`, and `SMS_DB_PASSWORD` for PHP. The database user needs table creation/alteration and normal read/write privileges.
+4. **Permissions**: Ensure `uploads/` is writable by the web server.
+5. **Existing data**: From the project root, run `php migrate_csv_to_mysql.php` to import legacy CSV and JSON files from `data/`. Keep those originals until the imported data is verified.
+6. **Access**: Navigate to `http://localhost/sms-online`.
 
 ---
 
@@ -220,4 +219,3 @@ Editors' access is governed by the `assigned_classes` array in their session.
 - **CSRF Protection**: All POST forms include CSRF tokens for security.
 
 ---
-*Last Updated: February 27, 2026*

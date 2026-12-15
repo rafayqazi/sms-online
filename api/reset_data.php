@@ -46,7 +46,7 @@ if (!$db->backupData()) {
 if ($db->resetData()) {
     // Log out user for safety
     session_destroy();
-    echo json_encode(['success' => true, 'message' => 'System successfully reset. Database and License wiped. You will be logged out.']);
+    echo json_encode(['success' => true, 'message' => 'System successfully reset. All application data has been cleared. You will be logged out.']);
 } else {
     echo json_encode(['success' => false, 'message' => 'System reset failed during data wipe.']);
 }

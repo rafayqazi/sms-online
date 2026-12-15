@@ -5,9 +5,9 @@ class BookDatabase {
     private $damagedFile;
 
     public function __construct() {
-        $this->inventoryFile = __DIR__ . '/../data/books_inventory.csv';
-        $this->issuedFile = __DIR__ . '/../data/books_issued.csv';
-        $this->damagedFile = __DIR__ . '/../data/books_damaged.csv';
+        $this->inventoryFile = MysqlCsvStorage::path('books_inventory.csv');
+        $this->issuedFile = MysqlCsvStorage::path('books_issued.csv');
+        $this->damagedFile = MysqlCsvStorage::path('books_damaged.csv');
 
         if (!file_exists($this->inventoryFile)) {
             $handle = fopen($this->inventoryFile, 'w');

@@ -53,7 +53,7 @@ foreach ($allStudents as $student) {
 }
 
 // Get Salary Data for this teacher
-$salaryFile = __DIR__ . '/../data/salary_payments.csv';
+$salaryFile = MysqlCsvStorage::path('salary_payments.csv');
 $teacherSalaries = [];
 $latestSalary = null;
 

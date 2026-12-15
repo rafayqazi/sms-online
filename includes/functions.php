@@ -188,7 +188,8 @@ function csrfInput() {
 }
 
 function performSilentBackup() {
-    $dataDir = __DIR__ . '/../data';
+    require_once __DIR__ . '/MysqlCsvStorage.php';
+
     $uploadsDir = __DIR__ . '/../uploads';
     $backupsDir = __DIR__ . '/../backups';
     
@@ -222,9 +223,19 @@ function performSilentBackup() {
         }
     };
     
-    if (is_dir($dataDir)) {
-        $zip->addEmptyDir('data');
-        $addDir($dataDir, 'data');
+    $zip->addEmptyDir('data');
+    foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+        $contents = file_get_contents(MysqlCsvStorage::path($dataset));
+        if ($contents === false || !$zip->addFromString('data/' . $dataset, $contents)) {
+            $zip->close();
+            return false;
+        }
+    }
+    foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
+        if (!$zip->addFromString('data/' . $key . '.json', $contents)) {
+            $zip->close();
+            return false;
+        }
     }
     
     if (is_dir($uploadsDir)) {

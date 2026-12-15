@@ -83,20 +83,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($ext !== 'csv') {
                 $errorMsg = "Please upload a valid CSV file.";
             } else {
-            $tmpName = time() . '_' . bin2hex(random_bytes(4)) . '.csv';
-            $tmpDir = '../data/tmp/';
-            if (!is_dir($tmpDir)) {
-                mkdir($tmpDir, 0755, true);
-            }
-            $dest = $tmpDir . $tmpName;
-            
-            if (move_uploaded_file($file['tmp_name'], $dest)) {
-                $_SESSION['bulk_import_file'] = $dest;
-                $csvPath = $dest;
-                $step = 2;
-            } else {
-                $errorMsg = "Failed to save uploaded file.";
-            }
+                $tmpDir = rtrim(sys_get_temp_dir(), DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'sms-online-imports';
+                if (!is_dir($tmpDir) && !mkdir($tmpDir, 0700, true) && !is_dir($tmpDir)) {
+                    $errorMsg = "Failed to create a temporary upload directory.";
+                } else {
+                    $tmpName = time() . '_' . bin2hex(random_bytes(8)) . '.csv';
+                    $dest = $tmpDir . DIRECTORY_SEPARATOR . $tmpName;
+                    if (move_uploaded_file($file['tmp_name'], $dest)) {
+                        $_SESSION['bulk_import_file'] = $dest;
+                        $csvPath = $dest;
+                        $step = 2;
+                    } else {
+                        $errorMsg = "Failed to save uploaded file.";
+                    }
+                }
         }
     }
 }

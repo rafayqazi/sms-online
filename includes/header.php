@@ -210,31 +210,6 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
     </script>
 </head>
 <body class="dark:bg-gray-950 transition-colors duration-300">
-    <!-- Auto Update Logic (Banner Removed per user request) -->
-    <?php if (isAdmin()): ?>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const CHECK_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
-            const LAST_CHECK_KEY = 'sys_last_update_check';
-            
-            const lastCheck = parseInt(localStorage.getItem(LAST_CHECK_KEY) || '0');
-            const now = Date.now();
-
-            // Perform check if time elapsed
-            if (now - lastCheck > CHECK_INTERVAL) {
-                // Background check
-                fetch('<?php echo $base_path; ?>api/check_update.php')
-                    .then(res => res.json())
-                    .then(data => {
-                        localStorage.setItem(LAST_CHECK_KEY, now.toString());
-                        // We strictly rely on session-based checks now for the dashboard
-                    })
-                    .catch(e => console.error('Update Check failed (background)', e));
-            }
-        });
-    </script>
-    <?php endif; ?>
-
     <div class="app-container flex min-h-screen bg-gray-50 dark:bg-gray-950">
         <?php if (isset($_SESSION['user'])): ?>
         <aside class="sidebar group w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed h-full overflow-y-auto transition-all duration-300 z-50 md:translate-x-0 -translate-x-full [&.collapsed]:w-16" id="sidebar">

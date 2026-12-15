@@ -1,12 +1,12 @@
 # Private School Management System (SMS)
 
-A complete school ERP and administrative platform designed for private schools, academies, colleges, and educational institutes. It helps manage admissions, fees, attendance, exams, certificates, books, inventory, parent communication, staff data, and reporting from a single local-first web application.
+A complete school ERP and administrative platform designed for private schools, academies, colleges, and educational institutes. It helps manage admissions, fees, attendance, exams, certificates, books, inventory, parent communication, staff data, and reporting from a browser-based web application.
 
 Built and maintained by AR Software Solutions.
 
 ## Overview
 
-The Private School Management System is a modern web-based ERP for school operations with a strong focus on offline-first deployment and private institutional control. It is designed to run efficiently in local environments such as XAMPP or similar PHP setups while remaining adaptable for cloud hosting when needed.
+The Private School Management System is a modern web-based ERP for school operations. It can run in local environments such as XAMPP or on a hosted web server.
 
 This system covers the complete school lifecycle:
 
@@ -24,10 +24,10 @@ This system covers the complete school lifecycle:
 ## Why this project
 
 - Built specifically for private academic institutions
-- Works in fully offline/local-network environments
+- Supports deployment on local networks or hosted web servers
 - Focuses on practical administrative workflows rather than generic CRUD screens
 - Provides printable reports and certificates for real-world institutional use
-- Keeps data local and under institutional control
+- Stores application records in MySQL under institutional control
 
 ## Key Modules
 
@@ -44,18 +44,19 @@ This system covers the complete school lifecycle:
 | Inventory & Assets | Asset registration, categories, dead stock tracking |
 | Expenses | School spending categories and ledger records |
 | Settings & School Profile | Branding, class setup, institution information, security preferences |
-| Backup & Restore | Encrypted backup creation and safe recovery |
+| Backup & Restore | MySQL data and uploads backup and recovery |
 | AI School Assistant | Natural-language support queries for school operations |
 
 ## Technology Stack
 
 - Backend: PHP 7.4+ / 8.x
+- Database: MySQL 5.7+ or MariaDB 10.3+ with PDO MySQL enabled
 - Frontend: HTML5, JavaScript, CSS
 - Styling: Tailwind CSS
 - Charts: Chart.js
 - Icons: Font Awesome
 - Printing: CSS print media and print-specific templates
-- Deployment model: Local/offline-first web app, compatible with XAMPP and similar environments
+- Deployment model: Browser-based web app, compatible with XAMPP and hosted PHP environments
 
 ## Core Features
 
@@ -120,7 +121,7 @@ This system covers the complete school lifecycle:
 - Role-based access control
 - Secure admin verification workflows
 - Backup and restore management
-- License and update verification system
+- MySQL-backed application data and configuration
 - Controlled application reset process
 
 ### 9. AI School Assistant
@@ -201,21 +202,40 @@ http://localhost/sms-online
 http://localhost/sms-online/install.php
 ```
 
-5. Complete setup and configure admin credentials.
+5. Configure the MySQL environment variables below, then complete setup and configure admin credentials.
 
-### Server secrets
+### MySQL configuration
+
+Create a MySQL database and a dedicated database user, then configure these environment variables for the PHP/Apache process:
+
+```text
+SMS_DB_HOST (defaults to 127.0.0.1)
+SMS_DB_PORT (defaults to 3306)
+SMS_DB_NAME
+SMS_DB_USER
+SMS_DB_PASSWORD
+```
+
+The application creates its data tables in this database automatically. For an existing installation, configure the database and import local CSV data from the project root using:
+
+```bash
+php migrate_csv_to_mysql.php
+```
+
+Keep the original `data/*.csv` files until the migration completes and verify the imported records before archiving them. Legacy settings JSON files are imported when present.
+The database user must be allowed to create and alter tables, and to select, insert, update, and delete records in the configured database.
+
+### Optional server secrets
 
 Configure these environment variables for the Apache/PHP process before setup:
 
 ```text
 SMS_INSTALLER_SUPERUSER_USERNAME
 SMS_INSTALLER_SUPERUSER_PASSWORD
-SMS_LICENSE_SECRET_SALT
 GEMINI_API_KEY (optional; required only for the AI assistant)
-SMS_MIGRATION_PASSWORD (optional; required only for fix_classes_now.php)
 ```
 
-Use unique, private values and do not commit them. Changing `SMS_LICENSE_SECRET_SALT` invalidates existing license keys, which must then be reissued. No default administrator or installer credentials are included in the repository.
+Use unique, private values and do not commit them. No default administrator or installer credentials are included in the repository.
 
 ## Quick Start Workflows
 
@@ -240,15 +260,16 @@ Use unique, private values and do not commit them. Changing `SMS_LICENSE_SECRET_
 
 ### Creating a backup
 1. Open Settings > Backup & Restore
-2. Create encrypted system backup
+2. Create a system backup archive
 3. Store the archive securely
 
 ## Security Notes
 
 - The app is intended for private institutional use.
-- Data is designed to remain under local or controlled deployment ownership.
+- Data is stored in the configured MySQL database and should be protected with appropriate database permissions and backups.
 - Backup and restore features support secure recovery workflows.
 - Role restrictions are built into the application for sensitive administrative functions.
+- Application data is stored in MySQL; deployment updates are managed by the web-hosting/deployment process.
 
 ## Developer and Ownership
 
