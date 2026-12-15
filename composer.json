@@ -2,6 +2,7 @@
     "name": "rafayqazi/sms-online",
     "description": "SMS Private project",
     "type": "project",
+    "license": "proprietary",
     "require": {
         "php": ">=7.4"
     },
