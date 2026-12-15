@@ -43,7 +43,7 @@ This system covers the complete school lifecycle:
 | Book Bank | Textbook issue/return tracking and library inventory |
 | Inventory & Assets | Asset registration, categories, dead stock tracking |
 | Expenses | School spending categories and ledger records |
-| Settings & School Profile | Branding, class setup, institution information, security preferences |
+| Settings & School Profile | Branding, school information, and editable class defaults: Nursery/KG, One to Ten, and First/Second Year |
 | Backup & Restore | MySQL data and uploads backup and recovery |
 | AI School Assistant | Natural-language support queries for school operations |
 

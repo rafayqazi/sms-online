@@ -3213,9 +3213,9 @@ class Database {
         $classes = [];
         if (!file_exists($file)) {
             $defaultClassNames = [
-                'Pre-Primary' => ['NURSERY', 'KG'],
-                'Elementary' => ['ONE', 'TWO', 'THREE', 'FOUR', 'FIVE', 'SIX', 'SEVEN', 'EIGHT', 'NINE', 'MATRIC'],
-                'College' => ['FIRST YEAR', 'INTERMEDIATE']
+                'Pre-Primary' => ['Nursery', 'KG'],
+                'Elementary' => ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'],
+                'College' => ['First Year', 'Second Year']
             ];
             $defaultClasses = [];
             $id = 1;
@@ -3339,11 +3339,6 @@ class Database {
             $updatedClasses[$i]['sort_order'] = $stageCounters[$s]++;
         }
         
-        $directory = dirname($file);
-        if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            error_log('Could not create classes directory: ' . $directory);
-            return false;
-        }
         $fp = fopen($file, 'w');
         if ($fp === false) {
             error_log('Could not open classes CSV for writing: ' . $file);
