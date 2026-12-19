@@ -64,6 +64,7 @@ jobs:
         username: ${{ secrets.FTP_USERNAME }}
         password: ${{ secrets.FTP_PASSWORD }}
         server-dir: /htdocs/
+        timeout: 120000
 
     - name: 🧹 Remove generated database config
       if: always()
