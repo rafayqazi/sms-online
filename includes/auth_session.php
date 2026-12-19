@@ -9,7 +9,7 @@ session_set_cookie_params([
     'lifetime' => 14400, // 4 hours (reduced from 24h)
     'path' => '/',
     'domain' => '',
-    'secure' => true,    // Always set Secure flag (works on HTTP too, just ignored)
+    'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
     'httponly' => true,  // Prevent JS access to session cookie
     'samesite' => 'Strict' // Prevent CSRF-based session attacks
 ]);
@@ -40,7 +40,11 @@ if (isset($_SESSION['login_time'])) {
 $public_pages = ['login.php', 'developer_bio.php'];
 $current_page = basename($_SERVER['PHP_SELF']);
 
-if (!isset($_SESSION['user']) && !in_array($current_page, $public_pages)) {
+$hasValidStaffSession = isset($_SESSION['user'])
+    && is_string($_SESSION['user'])
+    && (isset($_SESSION['user_type']) || isset($_SESSION['user_role']));
+
+if (!$hasValidStaffSession && !in_array($current_page, $public_pages)) {
     header("Location: {$base_path}login.php");
     exit();
 }

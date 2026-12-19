@@ -20,7 +20,11 @@ $logoPath = (!empty($settings['school_logo']) && file_exists($settings['school_l
             ? $settings['school_logo'] 
             : 'assets/branding/logo.png';
 
-if (isset($_SESSION['user'])) {
+if (
+    isset($_SESSION['user'])
+    && is_string($_SESSION['user'])
+    && (canAccessPage('index.php') || (($_SESSION['user_type'] ?? '') === 'teacher'))
+) {
     header("Location: index.php");
     exit;
 }
