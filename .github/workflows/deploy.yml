@@ -41,11 +41,11 @@ jobs:
             return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
         values = {
-            "SMS_DB_HOST": os.environ["SMS_DB_HOST"],
-            "SMS_DB_PORT": os.environ.get("SMS_DB_PORT") or "3306",
-            "SMS_DB_NAME": os.environ["SMS_DB_NAME"],
-            "SMS_DB_USER": os.environ["SMS_DB_USER"],
-            "SMS_DB_PASSWORD": os.environ["SMS_DB_PASSWORD"],
+            "SMS_DB_HOST": os.environ["SMS_DB_HOST"].strip(),
+            "SMS_DB_PORT": (os.environ.get("SMS_DB_PORT") or "3306").strip(),
+            "SMS_DB_NAME": os.environ["SMS_DB_NAME"].strip(),
+            "SMS_DB_USER": os.environ["SMS_DB_USER"].strip(),
+            "SMS_DB_PASSWORD": os.environ["SMS_DB_PASSWORD"].rstrip("\r\n"),
         }
         config = "<?php\nreturn [\n" + "".join(
             f"    {php_string(name)} => {php_string(value)},\n"

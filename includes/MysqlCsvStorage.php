@@ -23,16 +23,16 @@ class MysqlCsvStorage {
                 : $default;
         };
 
-        $database = $setting('SMS_DB_NAME');
-        $username = $setting('SMS_DB_USER');
+        $database = trim($setting('SMS_DB_NAME'));
+        $username = trim($setting('SMS_DB_USER'));
         if ($database === '' || $username === '') {
             throw new RuntimeException(
                 'Configure SMS_DB_NAME and SMS_DB_USER in the PHP environment or includes/database_config.local.php.'
             );
         }
 
-        $host = $setting('SMS_DB_HOST', '127.0.0.1');
-        $port = $setting('SMS_DB_PORT', '3306');
+        $host = trim($setting('SMS_DB_HOST', '127.0.0.1'));
+        $port = trim($setting('SMS_DB_PORT', '3306'));
         $password = $setting('SMS_DB_PASSWORD');
 
         $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
