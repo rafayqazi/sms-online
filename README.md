@@ -216,6 +216,21 @@ SMS_DB_USER
 SMS_DB_PASSWORD
 ```
 
+For a default local XAMPP installation where MySQL uses `root` with no password, create `includes/database_config.local.php` with:
+
+```php
+<?php
+return [
+    'SMS_DB_HOST' => '127.0.0.1',
+    'SMS_DB_PORT' => '3306',
+    'SMS_DB_NAME' => 'sms_online',
+    'SMS_DB_USER' => 'root',
+    'SMS_DB_PASSWORD' => '',
+];
+```
+
+Change these values if your local MySQL database or account differs. This private config file is ignored by Git.
+
 For shared hosting such as InfinityFree, use the database host, name, username, and password shown in its control panel. If the host does not let you set PHP environment variables, create `includes/database_config.local.php` on the server (do not commit it) with:
 
 ```php
