@@ -1,4 +1,5 @@
 # Sensitive Data - Do not commit
+includes/database_config.local.php
 # Ignore all CSV files everywhere
 *.csv
 

@@ -216,6 +216,21 @@ SMS_DB_USER
 SMS_DB_PASSWORD
 ```
 
+For shared hosting such as InfinityFree, use the database host, name, username, and password shown in its control panel. If the host does not let you set PHP environment variables, create `includes/database_config.local.php` on the server (do not commit it) with:
+
+```php
+<?php
+return [
+    'SMS_DB_HOST' => 'database-host-from-your-hosting-panel',
+    'SMS_DB_PORT' => '3306',
+    'SMS_DB_NAME' => 'database-name-from-your-hosting-panel',
+    'SMS_DB_USER' => 'database-username-from-your-hosting-panel',
+    'SMS_DB_PASSWORD' => 'your-database-password',
+];
+```
+
+Replace every example value with the exact database details from the hosting panel. Environment variables take precedence over this file. The file is excluded from Git so database credentials are not pushed to GitHub.
+
 The application creates its data tables in this database automatically. For an existing installation, configure the database and import local CSV data from the project root using:
 
 ```bash

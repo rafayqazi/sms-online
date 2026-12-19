@@ -7,18 +7,33 @@ class MysqlCsvStorage {
             return self::$pdo;
         }
 
-        $database = getenv('SMS_DB_NAME');
-        $username = getenv('SMS_DB_USER');
-        if ($database === false || $database === '' || $username === false || $username === '') {
-            throw new RuntimeException('SMS_DB_NAME and SMS_DB_USER must be configured.');
+        $configFile = __DIR__ . '/database_config.local.php';
+        $config = is_file($configFile) ? require $configFile : [];
+        if (!is_array($config)) {
+            throw new RuntimeException('Database configuration must return an array.');
         }
 
-        $host = getenv('SMS_DB_HOST');
-        $port = getenv('SMS_DB_PORT');
-        $password = getenv('SMS_DB_PASSWORD');
-        $host = ($host === false || $host === '') ? '127.0.0.1' : $host;
-        $port = ($port === false || $port === '') ? '3306' : $port;
-        $password = ($password === false) ? '' : $password;
+        $setting = function ($name, $default = '') use ($config) {
+            $environmentValue = getenv($name);
+            if ($environmentValue !== false && $environmentValue !== '') {
+                return $environmentValue;
+            }
+            return isset($config[$name]) && is_string($config[$name])
+                ? $config[$name]
+                : $default;
+        };
+
+        $database = $setting('SMS_DB_NAME');
+        $username = $setting('SMS_DB_USER');
+        if ($database === '' || $username === '') {
+            throw new RuntimeException(
+                'Configure SMS_DB_NAME and SMS_DB_USER in the PHP environment or includes/database_config.local.php.'
+            );
+        }
+
+        $host = $setting('SMS_DB_HOST', '127.0.0.1');
+        $port = $setting('SMS_DB_PORT', '3306');
+        $password = $setting('SMS_DB_PASSWORD');
 
         $dsn = sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', $host, $port, $database);
         self::$pdo = new PDO($dsn, $username, $password, [
