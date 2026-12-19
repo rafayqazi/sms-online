@@ -7,6 +7,60 @@
                     </a>
                 </div>
             </footer>
+
+            <?php if (isset($_SESSION['user']) && !isParent()): ?>
+                <?php
+                $currentPage = basename($_SERVER['PHP_SELF']);
+                $mobileNavCandidates = [
+                    [
+                        'label' => 'Dashboard',
+                        'icon' => 'fa-house',
+                        'url' => $base_path . $dashboardLink,
+                        'pages' => ['index.php', 'teacher_dashboard.php']
+                    ]
+                ];
+                $attendancePage = $isTeacherMenu
+                    ? 'teacher_attendance.php'
+                    : (canAccessPage('attendance.php') ? 'attendance.php' : 'attendance_view.php');
+                if (canAccessPage($attendancePage)) {
+                    $mobileNavCandidates[] = [
+                        'label' => 'Attendance',
+                        'icon' => 'fa-clipboard-check',
+                        'url' => $base_path . 'pages/' . $attendancePage,
+                        'pages' => ['attendance.php', 'attendance_view.php', 'attendance_details.php', 'teacher_attendance.php', 'teacher_attendance_view.php']
+                    ];
+                }
+                foreach ([
+                    ['page' => 'students.php', 'label' => 'Students', 'icon' => 'fa-user-graduate', 'pages' => ['students.php', 'student_form.php', 'student_profile.php', 'promote_students.php', 'alumni.php']],
+                    ['page' => 'inventory.php', 'label' => 'Inventory', 'icon' => 'fa-boxes-stacked', 'pages' => ['inventory.php', 'inventory_form.php', 'categories.php', 'dead_stock.php']]
+                ] as $mobileNavCandidate) {
+                    if (canAccessPage($mobileNavCandidate['page'])) {
+                        $mobileNavCandidates[] = [
+                            'label' => $mobileNavCandidate['label'],
+                            'icon' => $mobileNavCandidate['icon'],
+                            'url' => $base_path . 'pages/' . $mobileNavCandidate['page'],
+                            'pages' => $mobileNavCandidate['pages']
+                        ];
+                    }
+                }
+                $mobileNavItems = array_slice($mobileNavCandidates, 0, 3);
+                ?>
+                <nav class="mobile-bottom-nav md:hidden" aria-label="Quick navigation">
+                    <?php foreach ($mobileNavItems as $mobileNavItem): ?>
+                        <?php $isMobileNavActive = in_array($currentPage, $mobileNavItem['pages'], true); ?>
+                        <a href="<?php echo htmlspecialchars($mobileNavItem['url']); ?>"
+                           class="mobile-bottom-nav-item <?php echo $isMobileNavActive ? 'active' : ''; ?>"
+                           <?php echo $isMobileNavActive ? 'aria-current="page"' : ''; ?>>
+                            <i class="fas <?php echo htmlspecialchars($mobileNavItem['icon']); ?>" aria-hidden="true"></i>
+                            <span><?php echo htmlspecialchars($mobileNavItem['label']); ?></span>
+                        </a>
+                    <?php endforeach; ?>
+                    <button id="mobile-more-btn" class="mobile-bottom-nav-item" type="button" aria-label="Open sidebar menu" aria-controls="sidebar">
+                        <i class="fas fa-ellipsis" aria-hidden="true"></i>
+                        <span>More</span>
+                    </button>
+                </nav>
+            <?php endif; ?>
         </main>
     </div>
 

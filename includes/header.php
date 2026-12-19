@@ -197,6 +197,170 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             border: 2px solid transparent;
             background-clip: content-box;
         }
+
+        @media (max-width: 767px) {
+            html, body {
+                max-width: 100%;
+                overflow-x: hidden;
+            }
+
+            .app-container,
+            .main-content {
+                min-width: 0;
+                width: 100%;
+            }
+
+            .main-content {
+                padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+            }
+
+            .main-content > header {
+                min-height: 3.5rem;
+                padding: 0.65rem 0.75rem;
+                margin-bottom: 0.75rem;
+                gap: 0.5rem;
+            }
+
+            .main-content > header > div {
+                gap: 0.5rem;
+                min-width: 0;
+            }
+
+            .main-content > header #feature-search {
+                width: clamp(7rem, 36vw, 12rem);
+            }
+
+            .main-content > header #feature-search input {
+                font-size: 0.75rem;
+                padding-top: 0.55rem;
+                padding-bottom: 0.55rem;
+            }
+
+            .main-content > header #dark-mode-toggle {
+                width: 2.5rem;
+                height: 2.5rem;
+                padding: 0;
+                flex-shrink: 0;
+            }
+
+            .main-content > header .fa-bell {
+                font-size: 1.1rem;
+            }
+
+            .main-content > header #user-menu-btn {
+                gap: 0.25rem;
+            }
+
+            .main-content > header #user-menu-btn > div:last-of-type {
+                width: 2.25rem;
+                height: 2.25rem;
+            }
+
+            .main-content > div:not(#sidebar-overlay) {
+                min-width: 0;
+            }
+
+            .main-content img,
+            .main-content video,
+            .main-content canvas {
+                max-width: 100%;
+            }
+
+            .main-content table {
+                display: block;
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .main-content input,
+            .main-content select,
+            .main-content textarea {
+                max-width: 100%;
+                font-size: 16px;
+            }
+
+            #chat-widget-btn {
+                bottom: calc(5.25rem + env(safe-area-inset-bottom));
+                right: 1rem;
+            }
+
+            #chat-widget-window {
+                width: calc(100vw - 1.5rem);
+                max-width: 22rem;
+                height: min(31.25rem, calc(100dvh - 7rem));
+                right: 0.75rem;
+                bottom: calc(5.75rem + env(safe-area-inset-bottom));
+            }
+
+            #app-toast-container {
+                bottom: calc(5.25rem + env(safe-area-inset-bottom));
+            }
+
+            .mobile-bottom-nav {
+                position: fixed;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                z-index: 35;
+                display: grid;
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 0.25rem;
+                padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom));
+                border-top: 1px solid #e5e7eb;
+                background: rgba(255, 255, 255, 0.96);
+                box-shadow: 0 -8px 24px rgba(15, 23, 42, 0.08);
+                -webkit-backdrop-filter: blur(14px);
+                backdrop-filter: blur(14px);
+            }
+
+            .mobile-bottom-nav-item {
+                display: flex;
+                min-width: 0;
+                min-height: 3.25rem;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 0.25rem;
+                border: 0;
+                border-radius: 0.8rem;
+                background: transparent;
+                color: #475569;
+                font: inherit;
+                font-size: 0.68rem;
+                font-weight: 600;
+                line-height: 1;
+                text-decoration: none;
+                cursor: pointer;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .mobile-bottom-nav-item i {
+                font-size: 1.15rem;
+            }
+
+            .mobile-bottom-nav-item.active {
+                color: #047857;
+                background: #e7f5f1;
+                box-shadow: inset 0 0 0 1px #b7e3d8;
+            }
+
+            .dark .mobile-bottom-nav {
+                border-color: #1f2937;
+                background: rgba(17, 24, 39, 0.96);
+            }
+
+            .dark .mobile-bottom-nav-item {
+                color: #cbd5e1;
+            }
+
+            .dark .mobile-bottom-nav-item.active {
+                color: #6ee7b7;
+                background: #064e3b;
+                box-shadow: inset 0 0 0 1px #047857;
+            }
+        }
     </style>
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -820,12 +984,17 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             // Mobile Sidebar Logic
             const overlay = document.getElementById('sidebar-overlay');
             const btn = document.getElementById('mobile-menu-btn');
+            const mobileMoreBtn = document.getElementById('mobile-more-btn');
 
             if (btn) {
                 btn.addEventListener('click', () => {
                     sidebar.classList.remove('-translate-x-full');
                     overlay.classList.remove('hidden');
                 });
+            }
+
+            if (mobileMoreBtn && btn) {
+                mobileMoreBtn.addEventListener('click', () => btn.click());
             }
 
             if (overlay) {
