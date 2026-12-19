@@ -246,6 +246,8 @@ return [
 
 Replace every example value with the exact database details from the hosting panel. Environment variables take precedence over this file. The file is excluded from Git so database credentials are not pushed to GitHub.
 
+For the GitHub Actions FTP deployment, add these repository Actions secrets under **Settings → Secrets and variables → Actions**: `SMS_DB_HOST`, `SMS_DB_NAME`, `SMS_DB_USER`, and `SMS_DB_PASSWORD`. Optionally add `SMS_DB_PORT` (defaults to `3306`). The deploy workflow creates the ignored local config from these secrets for the upload and removes it from the runner afterward. FTP secrets only authenticate file transfer; they do not provide MySQL credentials. If deploying manually over FTP, upload the config file yourself with the values from the hosting control panel.
+
 The application creates its data tables in this database automatically. For an existing installation, configure the database and import local CSV data from the project root using:
 
 ```bash
