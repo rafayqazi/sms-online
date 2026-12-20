@@ -8,6 +8,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+if (($_GET['action'] ?? '') === 'health') {
+    header('Content-Type: application/json');
+    echo json_encode([
+        'success' => true,
+        'api' => 'connected',
+        'service' => 'sms-mobile-api',
+        'timestamp' => time()
+    ]);
+    exit;
+}
+
 require_once __DIR__ . '/../includes/db.php';
 
 function mobileApiJson($status, $payload) {
