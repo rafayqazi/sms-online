@@ -25,12 +25,29 @@ function mobileReadInput() {
     return $_POST;
 }
 
+function mobileAuthorizationHeader() {
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        return $_SERVER['HTTP_AUTHORIZATION'];
+    }
+    if (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        return $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    }
+    if (function_exists('getallheaders')) {
+        foreach (getallheaders() as $name => $value) {
+            if (strcasecmp($name, 'Authorization') === 0) {
+                return $value;
+            }
+        }
+    }
+    return '';
+}
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $input = mobileReadInput();
 $action = $input['action'] ?? 'login';
 
 if ($method === 'POST' && $action === 'logout') {
-    $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+    $authorization = mobileAuthorizationHeader();
     if (stripos($authorization, 'Bearer ') === 0) {
         $token = trim(substr($authorization, 7));
         $stored = MysqlCsvStorage::getAppConfig('mobile_api_tokens');

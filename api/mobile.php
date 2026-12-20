@@ -16,7 +16,24 @@ function mobileApiJson($status, $payload) {
     exit;
 }
 
-$authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? '';
+function mobileAuthorizationHeader() {
+    if (!empty($_SERVER['HTTP_AUTHORIZATION'])) {
+        return $_SERVER['HTTP_AUTHORIZATION'];
+    }
+    if (!empty($_SERVER['REDIRECT_HTTP_AUTHORIZATION'])) {
+        return $_SERVER['REDIRECT_HTTP_AUTHORIZATION'];
+    }
+    if (function_exists('getallheaders')) {
+        foreach (getallheaders() as $name => $value) {
+            if (strcasecmp($name, 'Authorization') === 0) {
+                return $value;
+            }
+        }
+    }
+    return '';
+}
+
+$authorization = mobileAuthorizationHeader();
 if (stripos($authorization, 'Bearer ') !== 0) {
     mobileApiJson(401, ['success' => false, 'message' => 'Bearer token is required']);
 }
