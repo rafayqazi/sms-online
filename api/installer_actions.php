@@ -3,15 +3,15 @@ require_once '../includes/db.php';
 
 header('Content-Type: application/json');
 
+function installerJson($status, $payload) {
+    http_response_code($status);
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE);
+    exit;
+}
+
 $action = $_GET['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (isInstalled()) {
-        http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'The system is already installed.']);
-        exit;
-    }
-
     $db = new Database();
 
     switch ($action) {
@@ -54,13 +54,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'create_admin':
             $username = $_POST['username'] ?? '';
             $password = $_POST['password'] ?? '';
-            
-            $result = $db->createUserRole(0, 'Admin', $username, $password);
-            if ($result['success']) {
-                echo json_encode(['success' => true]);
-            } else {
-                echo json_encode(['success' => false, 'message' => $result['message']]);
+            $username = trim($username);
+            if ($username === '' || $password === '') {
+                installerJson(400, ['success' => false, 'message' => 'Admin username and password are required.']);
             }
+
+            $saved = $db->updateSchoolSettings([
+                'admin_username' => $username,
+                'admin_password_hash' => password_hash($password, PASSWORD_DEFAULT)
+            ]);
+            if ($saved) {
+                installerJson(200, ['success' => true]);
+            }
+            installerJson(500, ['success' => false, 'message' => 'Failed to create admin account.']);
             break;
 
         default:

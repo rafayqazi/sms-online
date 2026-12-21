@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once '../includes/db.php';
 require_once '../includes/parent_auth_session.php';
 
@@ -20,7 +20,7 @@ $db->markMessagesAsRead($parentCnic, 'admin');
 
 // Get resolved tickets for this parent
 $resolvedTickets = [];
-$resolvedFile = MysqlCsvStorage::path('resolved_tickets.csv');
+$resolvedFile = SupabaseCsvStorage::path('resolved_tickets.csv');
 if (file_exists($resolvedFile)) {
     $handle = fopen($resolvedFile, 'r');
     $headers = fgetcsv($handle, 0, ',');
@@ -49,3 +49,4 @@ echo json_encode([
     'resolved_tickets' => $resolvedTickets,
     'has_active_ticket' => $hasActiveTicket
 ]);
+

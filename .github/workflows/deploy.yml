@@ -1,4 +1,4 @@
-name: 🚀 Deploy website on push
+name: Deploy website on push
 
 on:
   push:
@@ -7,65 +7,52 @@ on:
 
 jobs:
   web-deploy:
-    name: 🎉 Deploy
+    name: Deploy
     runs-on: ubuntu-latest
     steps:
-    - name: 🚚 Get latest code
-      uses: actions/checkout@v4
+      - name: Get latest code
+        uses: actions/checkout@v4
 
-    - name: 🔐 Create hosted database config
-      env:
-        SMS_DB_HOST: ${{ secrets.SMS_DB_HOST }}
-        SMS_DB_PORT: ${{ secrets.SMS_DB_PORT }}
-        SMS_DB_NAME: ${{ secrets.SMS_DB_NAME }}
-        SMS_DB_USER: ${{ secrets.SMS_DB_USER }}
-        SMS_DB_PASSWORD: ${{ secrets.SMS_DB_PASSWORD }}
-      run: |
-        python3 - <<'PY'
-        import os
-        from pathlib import Path
+      - name: Create hosted Supabase config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
 
-        names = (
-            "SMS_DB_HOST",
-            "SMS_DB_NAME",
-            "SMS_DB_USER",
-            "SMS_DB_PASSWORD",
-        )
-        missing = [name for name in names if not os.environ.get(name)]
-        if missing:
-            raise SystemExit(
-                "Missing required GitHub Actions secrets: " + ", ".join(missing)
-            )
+          names = ("SUPABASE_URL", "SUPABASE_ANON_KEY")
+          missing = [name for name in names if not os.environ.get(name)]
+          if missing:
+              raise SystemExit("Missing required GitHub Actions secrets: " + ", ".join(missing))
 
-        def php_string(value):
-            return "'" + value.replace("\\", "\\\\").replace("'", "\\'") + "'"
+          def php_string(value):
+              return "'" + value.replace("\\", "\\\\").replace("'", "\\\\'") + "'"
 
-        values = {
-            "SMS_DB_HOST": os.environ["SMS_DB_HOST"].strip(),
-            "SMS_DB_PORT": (os.environ.get("SMS_DB_PORT") or "3306").strip(),
-            "SMS_DB_NAME": os.environ["SMS_DB_NAME"].strip(),
-            "SMS_DB_USER": os.environ["SMS_DB_USER"].strip(),
-            "SMS_DB_PASSWORD": os.environ["SMS_DB_PASSWORD"].rstrip("\r\n"),
-        }
-        config = "<?php\nreturn [\n" + "".join(
-            f"    {php_string(name)} => {php_string(value)},\n"
-            for name, value in values.items()
-        ) + "];\n"
+          values = {
+              "SUPABASE_URL": os.environ["SUPABASE_URL"].strip(),
+              "SUPABASE_ANON_KEY": os.environ["SUPABASE_ANON_KEY"].strip(),
+          }
+          config = "<?php\nreturn [\n" + "".join(
+              f"    {php_string(name)} => {php_string(value)},\n"
+              for name, value in values.items()
+          ) + "];\n"
 
-        config_path = Path("includes/database_config.local.php")
-        config_path.write_text(config, encoding="utf-8")
-        config_path.chmod(0o600)
-        PY
+          config_path = Path("includes/supabase_config.local.php")
+          config_path.write_text(config, encoding="utf-8")
+          config_path.chmod(0o600)
+          PY
 
-    - name: 📂 Sync files via FTP
-      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
-      with:
-        server: ${{ secrets.FTP_SERVER }}
-        username: ${{ secrets.FTP_USERNAME }}
-        password: ${{ secrets.FTP_PASSWORD }}
-        server-dir: /htdocs/
-        timeout: 120000
+      - name: Sync files via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          server-dir: /htdocs/
+          timeout: 120000
 
-    - name: 🧹 Remove generated database config
-      if: always()
-      run: rm -f includes/database_config.local.php
+      - name: Remove generated database config
+        if: always()
+        run: rm -f includes/supabase_config.local.php

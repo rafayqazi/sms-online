@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 // Start session the same way auth_session does
 session_set_cookie_params([
     'lifetime' => 86400,
@@ -45,19 +45,19 @@ $db = new Database();
 
 // Build the resolution message
 $statusMessages = [
-    'Resolved' => '✅ Your ticket has been resolved. Thank you for contacting us. If you have further concerns, feel free to open a new ticket.',
-    'Pending' => '⏳ Your ticket is currently under review. We will get back to you shortly. Thank you for your patience.',
-    'Rejected' => '❌ Your ticket has been reviewed and closed. If you believe this is an error, please open a new ticket with more details.'
+    'Resolved' => 'âœ… Your ticket has been resolved. Thank you for contacting us. If you have further concerns, feel free to open a new ticket.',
+    'Pending' => 'â³ Your ticket is currently under review. We will get back to you shortly. Thank you for your patience.',
+    'Rejected' => 'âŒ Your ticket has been reviewed and closed. If you believe this is an error, please open a new ticket with more details.'
 ];
 
 if ($status === 'Custom' && !empty($customMessage)) {
-    $finalMessage = "📋 $customMessage";
+    $finalMessage = "ðŸ“‹ $customMessage";
 } else {
     $finalMessage = $statusMessages[$status] ?? $statusMessages['Resolved'];
 }
 
 // Save the resolution record
-$file = MysqlCsvStorage::path('resolved_tickets.csv');
+$file = SupabaseCsvStorage::path('resolved_tickets.csv');
 $resHeaders = ['id', 'recipient_id', 'recipient_type', 'status', 'message', 'resolved_at', 'resolved_by'];
 
 if (!file_exists($file)) {
@@ -85,3 +85,4 @@ fclose($fp);
 $db->deleteConversation('admin', $recipientId);
 
 echo json_encode(['success' => true, 'message' => 'Ticket has been resolved and conversation cleared.']);
+

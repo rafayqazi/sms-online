@@ -1,4 +1,4 @@
-# School Management System - Technical Documentation
+﻿# School Management System - Technical Documentation
 
 ## Table of Contents
 1. [Project Overview](#project-overview)
@@ -21,7 +21,7 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 
 ### Technology Stack
 - **Backend**: PHP 7.4+
-- **Database**: MySQL via PDO; existing CSV-shaped datasets are stored in SQL tables
+- **Database**: Supabase PostgREST; existing CSV-shaped datasets are stored in SQL tables
 - **Frontend**: HTML5, TailwindCSS 3.4 (CDN)
 - **JavaScript**: Vanilla JS, Chart.js
 - **Icons**: Font Awesome 6.4.0
@@ -43,33 +43,33 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ```
-┌─────────────┐
-│   Browser   │
-│  (View)     │
-└──────┬──────┘
-       │
-       ↓
-┌─────────────────────────────┐
-│   PHP Pages (Controllers)    │
-│  - index.php                 │
-│  - students.php              │
-│  - pages/generate_id_card.php│
-└──────────┬──────────────────┘
-           │
-           ↓
-┌─────────────────────────────┐
-│   Database Class (Model)     │
-│  - includes/db.php           │
-│  - CRUD operations           │
-│  - Data validation           │
-└──────────┬──────────────────┘
-           │
-           ↓
-┌─────────────────────────────┐
-│   MySQL Data Layer           │
-│  - includes/MysqlCsvStorage.php│
-│  - MySQL datasets and config │
-└─────────────────────────────┘
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   Browser   â”‚
+â”‚  (View)     â”‚
+â””â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”˜
+       â”‚
+       â†“
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   PHP Pages (Controllers)    â”‚
+â”‚  - index.php                 â”‚
+â”‚  - students.php              â”‚
+â”‚  - pages/generate_id_card.phpâ”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+           â”‚
+           â†“
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   Database Class (Model)     â”‚
+â”‚  - includes/db.php           â”‚
+â”‚  - CRUD operations           â”‚
+â”‚  - Data validation           â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¬â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
+           â”‚
+           â†“
+â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+â”‚   Supabase Data Layer           â”‚
+â”‚  - includes/SupabaseCsvStorage.phpâ”‚
+â”‚  - Supabase datasets and config â”‚
+â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
 ---
@@ -168,7 +168,7 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ### 8. Communication & Support
 - **Messaging (`pages/messages.php`)**: Internal chat system between Teachers (Editors) and the Admin.
-- **Database Configuration**: MySQL connection settings are supplied through environment variables.
+- **Database Configuration**: Supabase URL and publishable key are supplied through environment variables.
 
 ---
 
@@ -191,11 +191,11 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ## Installation Guide
 
-1. **Setup Server**: Install XAMPP or any PHP environment with PDO MySQL and ZipArchive enabled.
+1. **Setup Server**: Install XAMPP or any PHP environment with cURL and ZipArchive enabled.
 2. **Clone Project**: Place files in `htdocs` or `www`.
-3. **MySQL**: Create a database and configure `SMS_DB_HOST`, `SMS_DB_PORT`, `SMS_DB_NAME`, `SMS_DB_USER`, and `SMS_DB_PASSWORD` for PHP. The database user needs table creation/alteration and normal read/write privileges.
+3. **Supabase**: Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` for PHP.
 4. **Permissions**: Ensure `uploads/` is writable by the web server.
-5. **Existing data**: From the project root, run `php migrate_csv_to_mysql.php` to import legacy CSV and JSON files from `data/`. Keep those originals until the imported data is verified.
+5. **Existing data**: Restore legacy data through the application's Backup & Restore workflow.
 6. **Access**: Navigate to `http://localhost/sms-online`.
 
 ---
@@ -219,3 +219,5 @@ Editors' access is governed by the `assigned_classes` array in their session.
 - **CSRF Protection**: All POST forms include CSRF tokens for security.
 
 ---
+
+

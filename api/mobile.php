@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 header('Content-Type: application/json');
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Authorization, Content-Type');
@@ -50,7 +50,7 @@ if (stripos($authorization, 'Bearer ') !== 0) {
 }
 
 $token = trim(substr($authorization, 7));
-$stored = MysqlCsvStorage::getAppConfig('mobile_api_tokens');
+$stored = SupabaseCsvStorage::getAppConfig('mobile_api_tokens');
 $tokens = $stored ? json_decode($stored, true) : [];
 $tokens = is_array($tokens) ? $tokens : [];
 $tokenHash = hash('sha256', $token);
@@ -67,8 +67,39 @@ if (!$identity) {
     mobileApiJson(401, ['success' => false, 'message' => 'Invalid or expired token']);
 }
 
+function mobileApiReadInput() {
+    $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+    if (stripos($contentType, 'application/json') !== false) {
+        $json = json_decode(file_get_contents('php://input'), true);
+        return is_array($json) ? $json : [];
+    }
+    return $_POST;
+}
+
+function mobileApiCleanStudentInput($input, $isUpdate = false) {
+    $allowed = [
+        'gr_no', 'student_name', 'father_name', 'gender', 'date_of_birth',
+        'admission_date', 'admission_class', 'current_class', 'b_form_no',
+        'father_cnic', 'father_contact', 'district', 'taluka', 'school_name',
+        'semis_code', 'is_active', 'previous_school', 'profile_image',
+        'student_status', 'is_repeater', 'graduation_year', 'last_class',
+        'caste', 'religion', 'place_of_birth', 'student_group'
+    ];
+    $clean = [];
+    foreach ($allowed as $field) {
+        if (array_key_exists($field, $input)) {
+            $value = trim((string)$input[$field]);
+            if ($field === 'date_of_birth' && $value === '' && $isUpdate) {
+                continue;
+            }
+            $clean[$field] = $value;
+        }
+    }
+    return $clean;
+}
+
 $db = new Database();
-$action = $_GET['action'] ?? 'dashboard';
+$action = $_GET['action'] ?? ($_POST['action'] ?? 'dashboard');
 $role = $identity['role'];
 
 function mobileStudentVisible($db, $identity, $student) {
@@ -123,9 +154,18 @@ if ($action === 'dashboard') {
         ],
         'summary' => [
             'student_count' => count($students),
+            'class_count' => count($db->getClasses()),
             'school' => $db->getSchoolSettings()
         ],
+        'classes' => $db->getClasses(),
         'students' => $students
+    ]);
+}
+
+if ($action === 'classes') {
+    mobileApiJson(200, [
+        'success' => true,
+        'classes' => $db->getClasses()
     ]);
 }
 
@@ -141,7 +181,103 @@ if ($action === 'students') {
             }));
         }
     }
-    mobileApiJson(200, ['success' => true, 'students' => $students]);
+    mobileApiJson(200, [
+        'success' => true,
+        'classes' => $db->getClasses(),
+        'school' => $db->getSchoolSettings(),
+        'students' => $students
+    ]);
+}
+
+if ($action === 'add_student' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($role !== 'admin') {
+        mobileApiJson(403, ['success' => false, 'message' => 'Only admin can add students']);
+    }
+    $input = mobileApiReadInput();
+    $data = mobileApiCleanStudentInput($input, false);
+    if (($data['student_name'] ?? '') === '') {
+        mobileApiJson(400, ['success' => false, 'message' => 'student_name is required']);
+    }
+    if (($data['gr_no'] ?? '') !== '') {
+        foreach ($db->readData() as $existing) {
+            if (strcasecmp(trim((string)($existing['gr_no'] ?? '')), $data['gr_no']) === 0) {
+                mobileApiJson(409, ['success' => false, 'message' => 'GR number already exists']);
+            }
+        }
+    }
+    if (!isset($data['student_status']) || $data['student_status'] === '') {
+        $data['student_status'] = 'Active';
+    }
+    if (!isset($data['is_active']) || $data['is_active'] === '') {
+        $data['is_active'] = '1';
+    }
+    $newId = $db->addStudent($data);
+    mobileApiJson(201, [
+        'success' => true,
+        'message' => 'Student added successfully',
+        'student' => $db->getStudent($newId)
+    ]);
+}
+
+if ($action === 'update_student' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($role !== 'admin') {
+        mobileApiJson(403, ['success' => false, 'message' => 'Only admin can update students']);
+    }
+    $input = mobileApiReadInput();
+    $id = trim((string)($input['id'] ?? ''));
+    $grNo = trim((string)($input['gr_no'] ?? ''));
+    $target = null;
+    foreach ($db->readData() as $candidate) {
+        if ($id !== '' && (string)$candidate['id'] === $id) {
+            $target = $candidate;
+            break;
+        }
+        if ($id === '' && $grNo !== '' && strcasecmp(trim((string)($candidate['gr_no'] ?? '')), $grNo) === 0) {
+            $target = $candidate;
+            break;
+        }
+    }
+    if (!$target) {
+        mobileApiJson(404, ['success' => false, 'message' => 'Student not found']);
+    }
+    $data = mobileApiCleanStudentInput($input, true);
+    $updated = $db->updateStudent($target['id'], $data);
+    if (!$updated) {
+        mobileApiJson(500, ['success' => false, 'message' => 'Could not update student']);
+    }
+    mobileApiJson(200, [
+        'success' => true,
+        'message' => 'Student updated successfully',
+        'student' => $db->getStudent($target['id'])
+    ]);
+}
+
+if ($action === 'delete_student' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if ($role !== 'admin') {
+        mobileApiJson(403, ['success' => false, 'message' => 'Only admin can delete students']);
+    }
+    $input = mobileApiReadInput();
+    $id = trim((string)($input['id'] ?? ''));
+    $grNo = trim((string)($input['gr_no'] ?? ''));
+    $target = null;
+    foreach ($db->readData() as $candidate) {
+        if ($id !== '' && (string)$candidate['id'] === $id) {
+            $target = $candidate;
+            break;
+        }
+        if ($id === '' && $grNo !== '' && strcasecmp(trim((string)($candidate['gr_no'] ?? '')), $grNo) === 0) {
+            $target = $candidate;
+            break;
+        }
+    }
+    if (!$target) {
+        mobileApiJson(404, ['success' => false, 'message' => 'Student not found']);
+    }
+    $db->deleteStudent($target['id']);
+    mobileApiJson(200, [
+        'success' => true,
+        'message' => 'Student deleted successfully'
+    ]);
 }
 
 $studentId = (string)($_GET['student_id'] ?? '');
@@ -198,3 +334,4 @@ if ($action === 'fees') {
 }
 
 mobileApiJson(404, ['success' => false, 'message' => 'Unknown action']);
+

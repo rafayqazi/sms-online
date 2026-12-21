@@ -1,11 +1,11 @@
-<?php
+﻿<?php
 date_default_timezone_set('Asia/Karachi'); // Set timezone to Pakistan/Karachi
 
-require_once __DIR__ . '/MysqlCsvStorage.php';
+require_once __DIR__ . '/SupabaseCsvStorage.php';
 require_once __DIR__ . '/install_check.php';
 
 // Maintenance Mode Check
-$settingsCsvFile = MysqlCsvStorage::path('settings.csv');
+$settingsCsvFile = SupabaseCsvStorage::path('settings.csv');
 $settings = [];
 $settingsLoaded = false;
 if (file_exists($settingsCsvFile) && ($handle = fopen($settingsCsvFile, 'r')) !== false) {
@@ -45,7 +45,7 @@ class Database {
 
     public function __construct($file = null) {
         if ($file === null) {
-            $file = MysqlCsvStorage::path('database.csv');
+            $file = SupabaseCsvStorage::path('database.csv');
         }
         $this->csvFile = $file;
         // New Schema Headers
@@ -516,7 +516,7 @@ class Database {
     }
 
     public function getAttendance($date, $class) {
-        $file = MysqlCsvStorage::path('attendance.csv');
+        $file = SupabaseCsvStorage::path('attendance.csv');
         $attendance = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -535,7 +535,7 @@ class Database {
     }
 
     public function saveAttendance($date, $class, $attendanceData) {
-        $file = MysqlCsvStorage::path('attendance.csv');
+        $file = SupabaseCsvStorage::path('attendance.csv');
         $allAttendance = [];
         $headers = ['date', 'class', 'student_id', 'status', 'created_at'];
 
@@ -596,7 +596,7 @@ class Database {
     }
 
     public function isTeacherCnicExists($cnic, $excludeId = null) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $handle = @fopen($file, "r");
@@ -619,7 +619,7 @@ class Database {
 
     // Teacher Management
     public function addTeacher($data) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         $headers = [
             'id', 'name', 'father_name', 'gender', 'cnic', 'dob', 'age', 'email', 
             'disability', 'payment_type', 'payment_no', 'iban', 'contact', 
@@ -686,7 +686,7 @@ class Database {
     }
 
     public function getTeacher($id) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -708,7 +708,7 @@ class Database {
     }
 
     public function getAllTeachers() {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         $teachers = [];
         if (!file_exists($file)) return $teachers;
 
@@ -730,7 +730,7 @@ class Database {
         return $teachers;
     }
     public function deleteTeacher($id) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -755,7 +755,7 @@ class Database {
     }
 
     public function deleteTeachers($ids) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -783,7 +783,7 @@ class Database {
     }
 
     public function updateTeacher($id, $data) {
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -854,7 +854,7 @@ class Database {
     }
 
     public function payTeacherSalary($data) {
-        $file = MysqlCsvStorage::path('salary_payments.csv');
+        $file = SupabaseCsvStorage::path('salary_payments.csv');
         $headers = ['id', 'teacher_id', 'month', 'base_salary', 'deduction', 'net_salary', 'payment_date', 'notes', 'created_at'];
 
         if (!file_exists($file)) {
@@ -889,7 +889,7 @@ class Database {
     }
 
     public function getTeacherSalaryHistory($teacherId) {
-        $file = MysqlCsvStorage::path('salary_payments.csv');
+        $file = SupabaseCsvStorage::path('salary_payments.csv');
         $history = [];
         if (!file_exists($file)) return $history;
 
@@ -906,7 +906,7 @@ class Database {
 
     public function getTeacherSalaryStatus($month) {
         $teachers = $this->getAllTeachers();
-        $file = MysqlCsvStorage::path('salary_payments.csv');
+        $file = SupabaseCsvStorage::path('salary_payments.csv');
         $paidTeachers = [];
 
         if (file_exists($file)) {
@@ -934,7 +934,7 @@ class Database {
     }
 
     public function getTotalPaidSalaries($month) {
-        $file = MysqlCsvStorage::path('salary_payments.csv');
+        $file = SupabaseCsvStorage::path('salary_payments.csv');
         $total = 0;
         if (!file_exists($file)) return 0;
 
@@ -950,7 +950,7 @@ class Database {
     }
 
     public function getAttendanceStats() {
-        $file = MysqlCsvStorage::path('attendance.csv');
+        $file = SupabaseCsvStorage::path('attendance.csv');
         $todayDate = date('Y-m-d');
         
         $stats = [
@@ -1070,7 +1070,7 @@ class Database {
     }
 
     public function getStudentsByAttendanceStatus($status) {
-        $attendanceFile = MysqlCsvStorage::path('attendance.csv');
+        $attendanceFile = SupabaseCsvStorage::path('attendance.csv');
         $students = [];
         
         if (!file_exists($attendanceFile)) return $students;
@@ -1140,16 +1140,16 @@ class Database {
             return false;
         }
 
-        foreach (MysqlCsvStorage::listDatasets() as $dataset) {
-            $contents = file_get_contents(MysqlCsvStorage::path($dataset));
+        foreach (SupabaseCsvStorage::listDatasets() as $dataset) {
+            $contents = file_get_contents(SupabaseCsvStorage::path($dataset));
             if ($contents === false || file_put_contents($backupDir . '/' . $dataset, $contents) === false) {
-                error_log('Unable to back up MySQL data set: ' . $dataset);
+                error_log('Unable to back up Supabase data set: ' . $dataset);
                 return false;
             }
         }
-        foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
+        foreach (SupabaseCsvStorage::listAppConfigs() as $key => $contents) {
             if (file_put_contents($backupDir . '/' . $key . '.json', $contents) === false) {
-                error_log('Unable to back up MySQL configuration: ' . $key);
+                error_log('Unable to back up Supabase configuration: ' . $key);
                 return false;
             }
         }
@@ -1222,15 +1222,15 @@ class Database {
         return rmdir($dir);
     };
 
-    // 1. Clear application records from MySQL.
-    foreach (MysqlCsvStorage::listDatasets() as $dataset) {
-        if (!MysqlCsvStorage::deleteDataset($dataset)) {
-            error_log('Unable to reset MySQL data set: ' . $dataset);
+    // 1. Clear application records from Supabase.
+    foreach (SupabaseCsvStorage::listDatasets() as $dataset) {
+        if (!SupabaseCsvStorage::deleteDataset($dataset)) {
+            error_log('Unable to reset Supabase data set: ' . $dataset);
             return false;
         }
     }
-    if (!MysqlCsvStorage::clearAppConfigs()) {
-        error_log('Unable to reset MySQL application configuration.');
+    if (!SupabaseCsvStorage::clearAppConfigs()) {
+        error_log('Unable to reset Supabase application configuration.');
         return false;
     }
 
@@ -1401,7 +1401,7 @@ class Database {
     }
 
     public function createUserRole($teacherId, $role, $username, $password, $classes = [], $profileImage = '') {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         $headers = ['id', 'teacher_id', 'role', 'username', 'password_hash', 'assigned_classes', 'profile_image', 'created_at', 'updated_at'];
 
         // Create file with headers if it doesn't exist
@@ -1461,7 +1461,7 @@ class Database {
     }
 
     public function getUserRoleByUsername($username) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -1481,7 +1481,7 @@ class Database {
     }
 
     public function getUserRoleByTeacherId($teacherId) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -1501,7 +1501,7 @@ class Database {
     }
 
     public function updateUserRole($teacherId, $role, $username, $password, $classes = [], $profileImage = null) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1560,7 +1560,7 @@ class Database {
     }
 
     public function updateUserRoleById($id, $role, $username, $password, $classes = [], $profileImage = null) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1621,7 +1621,7 @@ class Database {
     }
 
     public function deleteUserRole($teacherId) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1657,7 +1657,7 @@ class Database {
     }
 
     public function deleteUserRoleById($id) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return ['success' => false, 'message' => 'User roles file not found'];
 
         $rows = [];
@@ -1692,7 +1692,7 @@ class Database {
     }
 
     public function getAllUserRoles() {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         $userRoles = [];
         if (!file_exists($file)) return $userRoles;
 
@@ -1712,7 +1712,7 @@ class Database {
     }
 
     public function isUsernameExists($username, $excludeTeacherId = null) {
-        $file = MysqlCsvStorage::path('user_roles.csv');
+        $file = SupabaseCsvStorage::path('user_roles.csv');
         if (!file_exists($file)) return false;
 
         $handle = @fopen($file, "r");
@@ -1735,7 +1735,7 @@ class Database {
 
     // Messaging System Methods
     public function sendMessage($senderId, $senderType, $receiverId, $receiverType, $message) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         $headers = ['id', 'sender_id', 'sender_type', 'receiver_id', 'receiver_type', 'message', 'created_at', 'is_read'];
 
         // Create file with headers if it doesn't exist
@@ -1778,7 +1778,7 @@ class Database {
     }
 
     public function getConversation($userId1, $userId2) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         $messages = [];
         if (!file_exists($file)) return $messages;
 
@@ -1821,7 +1821,7 @@ class Database {
     }
 
     public function getAllConversations() {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         $conversations = [];
         if (!file_exists($file)) return $conversations;
 
@@ -1913,7 +1913,7 @@ class Database {
     }
 
     public function markMessagesAsRead($userId, $otherUserId) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -1946,7 +1946,7 @@ class Database {
     }
 
     public function deleteMessage($messageId) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -1971,7 +1971,7 @@ class Database {
     }
 
     public function deleteConversation($userId1, $userId2) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2015,7 +2015,7 @@ class Database {
     }
 
     public function getUnreadMessageCount($userId) {
-        $file = MysqlCsvStorage::path('messages.csv');
+        $file = SupabaseCsvStorage::path('messages.csv');
         if (!file_exists($file)) return 0;
 
         $count = 0;
@@ -2035,7 +2035,7 @@ class Database {
 
     // Result Management Methods
     public function addResult($resultData) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         $headers = [
             'id', 'student_id', 'class', 'exam_type', 'year',
             'english', 'math', 'social_studies', 'general_science', 'mt', 'islamiyat', 'nmt', 
@@ -2103,7 +2103,7 @@ class Database {
     }
 
     public function updateResult($id, $resultData) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2183,7 +2183,7 @@ class Database {
     }
 
     public function deleteResult($resultId) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2212,7 +2212,7 @@ class Database {
     }
 
     public function resetClassResults($class, $examType, $year) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return false;
 
         $rows = [];
@@ -2345,7 +2345,7 @@ class Database {
     }
 
     public function getResults($class, $examType, $year) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         $results = [];
         if (!file_exists($file)) return $results;
 
@@ -2372,7 +2372,7 @@ class Database {
     }
 
     public function getStudentResult($studentId, $examType, $year) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return null;
 
         $handle = fopen($file, "r");
@@ -2449,15 +2449,15 @@ class Database {
     }
 
     private function readSubjectConfigFile() {
-        $storedConfig = MysqlCsvStorage::getAppConfig('subject_config');
+        $storedConfig = SupabaseCsvStorage::getAppConfig('subject_config');
         $config = $storedConfig === null ? [] : json_decode($storedConfig, true);
         return is_array($config) ? $config : [];
     }
 
     private function writeSubjectConfigFile($config) {
         $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
-        if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_config', $encodedConfig)) {
-            throw new RuntimeException('Unable to save subject configuration to MySQL.');
+        if ($encodedConfig === false || !SupabaseCsvStorage::setAppConfig('subject_config', $encodedConfig)) {
+            throw new RuntimeException('Unable to save subject configuration to Supabase.');
         }
     }
 
@@ -2529,7 +2529,7 @@ class Database {
     }
 
     public function removeSubjectMaxMark($class, $examType, $year, $subjectKey) {
-        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $storedConfig = SupabaseCsvStorage::getAppConfig('subject_max_marks');
         $config = $storedConfig === null ? null : json_decode($storedConfig, true);
         if (!is_array($config)) {
             return;
@@ -2539,8 +2539,8 @@ class Database {
         if (isset($config[$storageKey][$subjectKey])) {
             unset($config[$storageKey][$subjectKey]);
             $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
-            if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
-                throw new RuntimeException('Unable to save subject maximum marks to MySQL.');
+            if ($encodedConfig === false || !SupabaseCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
+                throw new RuntimeException('Unable to save subject maximum marks to Supabase.');
             }
         }
     }
@@ -2551,7 +2551,7 @@ class Database {
             $defaults[$key] = 100;
         }
 
-        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $storedConfig = SupabaseCsvStorage::getAppConfig('subject_max_marks');
         $config = $storedConfig === null ? null : json_decode($storedConfig, true);
         if (!is_array($config)) {
             return $defaults;
@@ -2566,7 +2566,7 @@ class Database {
     }
 
     public function saveSubjectMaxMarks($class, $examType, $year, $marks) {
-        $storedConfig = MysqlCsvStorage::getAppConfig('subject_max_marks');
+        $storedConfig = SupabaseCsvStorage::getAppConfig('subject_max_marks');
         $config = $storedConfig === null ? [] : json_decode($storedConfig, true);
         if (!is_array($config)) {
             $config = [];
@@ -2583,8 +2583,8 @@ class Database {
 
         $config[$key] = $cleaned;
         $encodedConfig = json_encode($config, JSON_UNESCAPED_UNICODE);
-        if ($encodedConfig === false || !MysqlCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
-            throw new RuntimeException('Unable to save subject maximum marks to MySQL.');
+        if ($encodedConfig === false || !SupabaseCsvStorage::setAppConfig('subject_max_marks', $encodedConfig)) {
+            throw new RuntimeException('Unable to save subject maximum marks to Supabase.');
         }
         return true;
     }
@@ -2695,7 +2695,7 @@ class Database {
     }
 
     public function saveExamAttendance($examName, $class, $subject, $date, $attendanceData, $time = '') {
-        $file = MysqlCsvStorage::path('exam_attendance.csv');
+        $file = SupabaseCsvStorage::path('exam_attendance.csv');
         $allAttendance = [];
         $headers = ['exam_name', 'class', 'subject', 'date', 'student_id', 'status', 'created_at', 'time'];
 
@@ -2734,7 +2734,7 @@ class Database {
     }
 
     public function getExamsByClass($class) {
-        $file = MysqlCsvStorage::path('exam_attendance.csv');
+        $file = SupabaseCsvStorage::path('exam_attendance.csv');
         $exams = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2752,7 +2752,7 @@ class Database {
     }
 
     public function getExamSchedule($examName, $class) {
-        $file = MysqlCsvStorage::path('exam_attendance.csv');
+        $file = SupabaseCsvStorage::path('exam_attendance.csv');
         $schedule = []; // subject => ['date' => ..., 'time' => ...]
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2778,7 +2778,7 @@ class Database {
 
 
     public function getExamAttendance($examName, $class, $subject) {
-        $file = MysqlCsvStorage::path('exam_attendance.csv');
+        $file = SupabaseCsvStorage::path('exam_attendance.csv');
         $attendance = [];
         
         if (file_exists($file) && ($handle = fopen($file, "r")) !== FALSE) {
@@ -2796,7 +2796,7 @@ class Database {
         return $attendance;
     }
     public function getSchoolSettings() {
-        $file = MysqlCsvStorage::path('settings.csv');
+        $file = SupabaseCsvStorage::path('settings.csv');
         $defaults = [
             "school_name" => "AR SOFTWARE SOLUTIONS",
             "address_tagline" => "",
@@ -2838,7 +2838,7 @@ class Database {
     }
 
     public function updateSchoolSettings($data) {
-        $file = MysqlCsvStorage::path('settings.csv');
+        $file = SupabaseCsvStorage::path('settings.csv');
         $current = array_merge($this->getSchoolSettings(), $data);
         return $this->writeSchoolSettingsCsv($file, $current);
     }
@@ -2911,7 +2911,7 @@ class Database {
 
     // --- Category Methods ---
     public function getCategories() {
-        $file = MysqlCsvStorage::path('inventory_categories.csv');
+        $file = SupabaseCsvStorage::path('inventory_categories.csv');
         $categories = [];
         if (!file_exists($file)) return $categories;
 
@@ -2933,7 +2933,7 @@ class Database {
     }
 
     public function addCategory($name, $description) {
-        $file = MysqlCsvStorage::path('inventory_categories.csv');
+        $file = SupabaseCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         
         // Auto-increment ID
@@ -2958,7 +2958,7 @@ class Database {
     }
 
     public function deleteCategory($id) {
-        $file = MysqlCsvStorage::path('inventory_categories.csv');
+        $file = SupabaseCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         
         $newCategories = array_filter($categories, function($cat) use ($id) {
@@ -2975,7 +2975,7 @@ class Database {
     }
 
     public function updateCategory($id, $name, $description) {
-        $file = MysqlCsvStorage::path('inventory_categories.csv');
+        $file = SupabaseCsvStorage::path('inventory_categories.csv');
         $categories = $this->getCategories();
         $headers = ['id','name','description','created_at'];
         
@@ -3004,7 +3004,7 @@ class Database {
 
     // --- Inventory Item Methods ---
     public function getInventory($filters = []) {
-        $file = MysqlCsvStorage::path('inventory.csv');
+        $file = SupabaseCsvStorage::path('inventory.csv');
         $inventory = [];
         if (!file_exists($file)) return $inventory;
 
@@ -3053,7 +3053,7 @@ class Database {
     }
 
     public function addInventory($data) {
-        $file = MysqlCsvStorage::path('inventory.csv');
+        $file = SupabaseCsvStorage::path('inventory.csv');
         
         // Get Last ID (robust read)
         $rows = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
@@ -3088,7 +3088,7 @@ class Database {
     }
 
     public function updateInventory($id, $data) {
-        $file = MysqlCsvStorage::path('inventory.csv');
+        $file = SupabaseCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
 
@@ -3129,7 +3129,7 @@ class Database {
         return false;
     }
     public function moveToDeadStock($id, $qty, $reason, $date, $remarks) {
-        $file = MysqlCsvStorage::path('inventory.csv');
+        $file = SupabaseCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
         
@@ -3187,7 +3187,7 @@ class Database {
         return $this->updateInventory($newId, $deadStockData);
     }
     public function deleteInventory($id) {
-        $file = MysqlCsvStorage::path('inventory.csv');
+        $file = SupabaseCsvStorage::path('inventory.csv');
         $items = $this->getInventory(['status' => 'All']);
         $headers = ['id','item_name','category_id','quantity','purchase_date','cost','condition','status','disposal_date','disposal_reason','remarks','created_at'];
 
@@ -3209,7 +3209,7 @@ class Database {
 
     // Class Management Methods
     public function getClasses() {
-        $file = MysqlCsvStorage::path('classes.csv');
+        $file = SupabaseCsvStorage::path('classes.csv');
         $classes = [];
         if (!file_exists($file)) {
             $defaultClassNames = [
@@ -3303,7 +3303,7 @@ class Database {
     }
 
     public function updateClasses($updatedClasses, $targetId = null, $newOrder = null) {
-        $file = MysqlCsvStorage::path('classes.csv');
+        $file = SupabaseCsvStorage::path('classes.csv');
         
         // If a new order is specified for a target, shift others IN THE SAME STAGE
         if ($targetId !== null && $newOrder !== null) {
@@ -3368,7 +3368,7 @@ class Database {
     }
 
     public function getToppers($limit = 3) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3490,7 +3490,7 @@ class Database {
     }
 
     public function saveTeacherAttendance($date, $attendanceData) {
-        $file = MysqlCsvStorage::path('teacher_attendance.csv');
+        $file = SupabaseCsvStorage::path('teacher_attendance.csv');
         $rows = [];
         $headers = ['date', 'teacher_id', 'status', 'created_at', 'remarks'];
         
@@ -3521,7 +3521,7 @@ class Database {
     }
 
     public function getTeacherAttendance($date) {
-        $file = MysqlCsvStorage::path('teacher_attendance.csv');
+        $file = SupabaseCsvStorage::path('teacher_attendance.csv');
         $attendance = [];
         if (!file_exists($file)) return $attendance;
 
@@ -3537,7 +3537,7 @@ class Database {
     }
 
     public function getTeacherAttendanceReport($startDate, $endDate) {
-        $file = MysqlCsvStorage::path('teacher_attendance.csv');
+        $file = SupabaseCsvStorage::path('teacher_attendance.csv');
         $report = [];
         if (!file_exists($file)) return $report;
 
@@ -3560,7 +3560,7 @@ class Database {
     }
 
     public function getTopAttendancePerformers($limit = 3) {
-        $file = MysqlCsvStorage::path('attendance.csv');
+        $file = SupabaseCsvStorage::path('attendance.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3623,7 +3623,7 @@ class Database {
     }
 
     public function getClassPerformanceStats($limit = 3) {
-        $file = MysqlCsvStorage::path('results.csv');
+        $file = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($file)) return [];
 
         $handle = fopen($file, "r");
@@ -3695,7 +3695,7 @@ class Database {
         if (self::$fee_structure_cache !== null) {
             return self::$fee_structure_cache;
         }
-        $file = MysqlCsvStorage::path('fee_structure.csv');
+        $file = SupabaseCsvStorage::path('fee_structure.csv');
         $structure = [];
         if (file_exists($file)) {
             if (($handle = fopen($file, "r")) !== FALSE) {
@@ -3720,7 +3720,7 @@ class Database {
 
     public function updateFeeStructure($data) {
         self::$fee_structure_cache = null;
-        $file = MysqlCsvStorage::path('fee_structure.csv');
+        $file = SupabaseCsvStorage::path('fee_structure.csv');
         $fp = fopen($file, 'w');
         fputcsv($fp, ['class_name', 'monthly_fee', 'admission_fee', 'exam_fee', 'updated_at']);
         foreach ($data as $class => $fees) {
@@ -3740,7 +3740,7 @@ class Database {
         if (self::$student_custom_fees_cache !== null) {
             return self::$student_custom_fees_cache;
         }
-        $file = MysqlCsvStorage::path('student_custom_fees.csv');
+        $file = SupabaseCsvStorage::path('student_custom_fees.csv');
         $map = [];
         if (file_exists($file)) {
             if (($handle = fopen($file, "r")) !== FALSE) {
@@ -3809,7 +3809,7 @@ class Database {
     }
 
     private function writeStudentCustomFees($map) {
-        $file = MysqlCsvStorage::path('student_custom_fees.csv');
+        $file = SupabaseCsvStorage::path('student_custom_fees.csv');
         $dir = dirname($file);
         if (!is_dir($dir)) {
             mkdir($dir, 0755, true);
@@ -3831,7 +3831,7 @@ class Database {
 
     public function recordFeePayment($data) {
         self::$fee_collections_cache = null;
-        $file = MysqlCsvStorage::path('fee_collections.csv');
+        $file = SupabaseCsvStorage::path('fee_collections.csv');
         // Column order MUST match CSV header: id,gr_no,month_for,amount_paid,discount,payment_method,notes,admission_fee,exam_fee,other_fee,other_label,tuition_fee,payment_date
         
         $headers = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
@@ -3882,7 +3882,7 @@ class Database {
 
     public function updateFeePayment($id, $data) {
         self::$fee_collections_cache = null;
-        $file = MysqlCsvStorage::path('fee_collections.csv');
+        $file = SupabaseCsvStorage::path('fee_collections.csv');
         // Column order matches CSV header: id,gr_no,month_for,amount_paid,discount,payment_method,notes,admission_fee,exam_fee,other_fee,other_label,tuition_fee,payment_date
         $headers = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
         
@@ -3891,7 +3891,7 @@ class Database {
             fgetcsv($handle); // skip headers
             while (($row = fgetcsv($handle, 0, ",")) !== FALSE) {
                 if ($row[0] == $id) {
-                    // Update fields — indices match CSV header order
+                    // Update fields â€” indices match CSV header order
                     if (isset($data['month_for'])) $row[2] = $data['month_for'];
                     if (isset($data['amount_paid'])) $row[3] = $data['amount_paid'];
                     if (isset($data['discount'])) $row[4] = $data['discount'];
@@ -3977,7 +3977,7 @@ class Database {
 
     public function deleteFeePayment($id) {
         self::$fee_collections_cache = null;
-        $file = MysqlCsvStorage::path('fee_collections.csv');
+        $file = SupabaseCsvStorage::path('fee_collections.csv');
         if (!file_exists($file)) return false;
 
         $temp = [];
@@ -4008,7 +4008,7 @@ class Database {
 
     public function clearStudentDebt($gr_no) {
         self::$fee_collections_cache = null;
-        $file = MysqlCsvStorage::path('fee_collections.csv');
+        $file = SupabaseCsvStorage::path('fee_collections.csv');
         if (!file_exists($file)) return false;
 
         $temp = [];
@@ -4065,7 +4065,7 @@ class Database {
 
     public function getFeeCollections($filters = []) {
         if (self::$fee_collections_cache === null) {
-            $file = MysqlCsvStorage::path('fee_collections.csv');
+            $file = SupabaseCsvStorage::path('fee_collections.csv');
             $defaultHeaders = ['id', 'gr_no', 'month_for', 'amount_paid', 'discount', 'payment_method', 'notes', 'admission_fee', 'exam_fee', 'other_fee', 'other_label', 'tuition_fee', 'payment_date'];
             $collections = [];
             if (file_exists($file)) {
@@ -4187,7 +4187,7 @@ class Database {
         $start = new DateTime($fee_start_month . '-01');
         $end   = new DateTime($target_month    . '-01');
 
-        // For Alumni students, cap the debt loop at the month after they left —
+        // For Alumni students, cap the debt loop at the month after they left â€”
         // no new monthly fees should accrue after passout.
         if (($student['student_status'] ?? '') === 'Alumni') {
             $leaveMonth = !empty($student['updated_at'])
@@ -4449,7 +4449,7 @@ class Database {
         $raw_cnic = str_replace('-', '', $cnic);
         if (empty($raw_cnic)) return false;
 
-        $file = MysqlCsvStorage::path('teachers.csv');
+        $file = SupabaseCsvStorage::path('teachers.csv');
         if (!file_exists($file)) return false;
 
         $handle = fopen($file, "r");
@@ -4472,7 +4472,7 @@ class Database {
     }
 
     public function getParentCredentials() {
-        $file = MysqlCsvStorage::path('parent_credentials.csv');
+        $file = SupabaseCsvStorage::path('parent_credentials.csv');
         if (!file_exists($file)) return [];
         
         $credentials = [];
@@ -4492,7 +4492,7 @@ class Database {
     }
 
     public function saveParentPassword($cnic, $password) {
-        $file = MysqlCsvStorage::path('parent_credentials.csv');
+        $file = SupabaseCsvStorage::path('parent_credentials.csv');
         $credentials = $this->getParentCredentials();
         $raw_cnic = str_replace('-', '', $cnic);
         
@@ -4529,7 +4529,7 @@ class Database {
     }
 
     public function getStudentAttendanceHistory($studentId) {
-        $attendanceFile = MysqlCsvStorage::path('attendance.csv');
+        $attendanceFile = SupabaseCsvStorage::path('attendance.csv');
         $history = [];
         
         if (!file_exists($attendanceFile)) return [];
@@ -4559,7 +4559,7 @@ class Database {
     }
 
     public function getStudentResults($studentId) {
-        $resultsFile = MysqlCsvStorage::path('results.csv');
+        $resultsFile = SupabaseCsvStorage::path('results.csv');
         if (!file_exists($resultsFile)) return [];
 
         $handle = @fopen($resultsFile, "r");
@@ -4579,7 +4579,7 @@ class Database {
     }
 
     public function getParentNotices($cnic) {
-        $noticesFile = MysqlCsvStorage::path('parent_notices.csv');
+        $noticesFile = SupabaseCsvStorage::path('parent_notices.csv');
         if (!file_exists($noticesFile)) return [];
 
         $handle = @fopen($noticesFile, "r");
@@ -4614,7 +4614,7 @@ class Database {
     }
 
     public function saveParentNotice($data) {
-        $noticesFile = MysqlCsvStorage::path('parent_notices.csv');
+        $noticesFile = SupabaseCsvStorage::path('parent_notices.csv');
         $isNew = !file_exists($noticesFile);
         
         $handle = fopen($noticesFile, "a");
@@ -4639,7 +4639,7 @@ class Database {
 
     // ==================== EXPENSE CATEGORY METHODS ====================
     public function getExpenseCategories() {
-        $file = MysqlCsvStorage::path('expense_categories.csv');
+        $file = SupabaseCsvStorage::path('expense_categories.csv');
         $categories = [];
         if (!file_exists($file)) return $categories;
 
@@ -4661,7 +4661,7 @@ class Database {
     }
 
     public function addExpenseCategory($name, $description) {
-        $file = MysqlCsvStorage::path('expense_categories.csv');
+        $file = SupabaseCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         
         $lastId = 0;
@@ -4685,7 +4685,7 @@ class Database {
     }
 
     public function deleteExpenseCategory($id) {
-        $file = MysqlCsvStorage::path('expense_categories.csv');
+        $file = SupabaseCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         
         $newCategories = array_filter($categories, function($cat) use ($id) {
@@ -4702,7 +4702,7 @@ class Database {
     }
 
     public function updateExpenseCategory($id, $name, $description) {
-        $file = MysqlCsvStorage::path('expense_categories.csv');
+        $file = SupabaseCsvStorage::path('expense_categories.csv');
         $categories = $this->getExpenseCategories();
         $headers = ['id','name','description','created_at'];
         
@@ -4731,7 +4731,7 @@ class Database {
 
     // ==================== EXPENSE METHODS ====================
     public function getExpenses($filters = []) {
-        $file = MysqlCsvStorage::path('expenses.csv');
+        $file = SupabaseCsvStorage::path('expenses.csv');
         $expenses = [];
         if (!file_exists($file)) return $expenses;
 
@@ -4785,7 +4785,7 @@ class Database {
     }
 
     public function addExpense($data) {
-        $file = MysqlCsvStorage::path('expenses.csv');
+        $file = SupabaseCsvStorage::path('expenses.csv');
         
         $rows = file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
         $lastId = 0;
@@ -4817,7 +4817,7 @@ class Database {
     }
 
     public function updateExpense($id, $data) {
-        $file = MysqlCsvStorage::path('expenses.csv');
+        $file = SupabaseCsvStorage::path('expenses.csv');
         $expenses = $this->getExpenses();
         $headers = ['id','category_id','description','amount','expense_date','payment_method','vendor','receipt_ref','notes','created_at'];
 
@@ -4850,7 +4850,7 @@ class Database {
     }
 
     public function deleteExpense($id) {
-        $file = MysqlCsvStorage::path('expenses.csv');
+        $file = SupabaseCsvStorage::path('expenses.csv');
         $expenses = $this->getExpenses();
         $headers = ['id','category_id','description','amount','expense_date','payment_method','vendor','receipt_ref','notes','created_at'];
 
@@ -4870,3 +4870,4 @@ class Database {
         return false;
     }
 }
+

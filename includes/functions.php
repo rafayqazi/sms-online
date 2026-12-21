@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 function formatCnic($cnic) {
     // Remove any non-numeric characters
     $cnic = preg_replace('/[^0-9]/', '', $cnic);
@@ -188,7 +188,7 @@ function csrfInput() {
 }
 
 function performSilentBackup() {
-    require_once __DIR__ . '/MysqlCsvStorage.php';
+    require_once __DIR__ . '/SupabaseCsvStorage.php';
 
     $uploadsDir = __DIR__ . '/../uploads';
     $backupsDir = __DIR__ . '/../backups';
@@ -224,14 +224,14 @@ function performSilentBackup() {
     };
     
     $zip->addEmptyDir('data');
-    foreach (MysqlCsvStorage::listDatasets() as $dataset) {
-        $contents = file_get_contents(MysqlCsvStorage::path($dataset));
+    foreach (SupabaseCsvStorage::listDatasets() as $dataset) {
+        $contents = file_get_contents(SupabaseCsvStorage::path($dataset));
         if ($contents === false || !$zip->addFromString('data/' . $dataset, $contents)) {
             $zip->close();
             return false;
         }
     }
-    foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
+    foreach (SupabaseCsvStorage::listAppConfigs() as $key => $contents) {
         if (!$zip->addFromString('data/' . $key . '.json', $contents)) {
             $zip->close();
             return false;
@@ -247,3 +247,4 @@ function performSilentBackup() {
     return file_exists($zipPath) ? $zipFilename : false;
 }
 ?>
+

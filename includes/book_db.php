@@ -1,13 +1,13 @@
-<?php
+﻿<?php
 class BookDatabase {
     private $inventoryFile;
     private $issuedFile;
     private $damagedFile;
 
     public function __construct() {
-        $this->inventoryFile = MysqlCsvStorage::path('books_inventory.csv');
-        $this->issuedFile = MysqlCsvStorage::path('books_issued.csv');
-        $this->damagedFile = MysqlCsvStorage::path('books_damaged.csv');
+        $this->inventoryFile = SupabaseCsvStorage::path('books_inventory.csv');
+        $this->issuedFile = SupabaseCsvStorage::path('books_issued.csv');
+        $this->damagedFile = SupabaseCsvStorage::path('books_damaged.csv');
 
         if (!file_exists($this->inventoryFile)) {
             $handle = fopen($this->inventoryFile, 'w');
@@ -512,3 +512,4 @@ class BookDatabase {
     }
 }
 ?>
+

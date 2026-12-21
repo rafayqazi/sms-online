@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once '../includes/auth_session.php';
 require_once '../includes/db.php';
 
@@ -53,7 +53,7 @@ foreach ($allStudents as $student) {
 }
 
 // Get Salary Data for this teacher
-$salaryFile = MysqlCsvStorage::path('salary_payments.csv');
+$salaryFile = SupabaseCsvStorage::path('salary_payments.csv');
 $teacherSalaries = [];
 $latestSalary = null;
 
@@ -522,3 +522,4 @@ function submitComplaint(e) {
 </script>
 
 <?php include '../includes/footer.php'; ?>
+

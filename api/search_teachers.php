@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once '../includes/auth_session.php';
 require_once '../includes/db.php';
 
@@ -15,7 +15,7 @@ $db = new Database();
 
 // Get all teachers and filter
 $teachers = [];
-$csvFile = MysqlCsvStorage::path('teachers.csv');
+$csvFile = SupabaseCsvStorage::path('teachers.csv');
 
 if (($handle = fopen($csvFile, "r")) !== FALSE) {
     $header = fgetcsv($handle);
@@ -52,3 +52,4 @@ $results = array_map(function($t) {
 
 echo json_encode($results);
 ?>
+

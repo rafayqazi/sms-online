@@ -1,4 +1,4 @@
-# Private School Management System (SMS)
+﻿# Private School Management System (SMS)
 
 A complete school ERP and administrative platform designed for private schools, academies, colleges, and educational institutes. It helps manage admissions, fees, attendance, exams, certificates, books, inventory, parent communication, staff data, and reporting from a browser-based web application.
 
@@ -27,7 +27,7 @@ This system covers the complete school lifecycle:
 - Supports deployment on local networks or hosted web servers
 - Focuses on practical administrative workflows rather than generic CRUD screens
 - Provides printable reports and certificates for real-world institutional use
-- Stores application records in MySQL under institutional control
+- Stores application records in Supabase under institutional control
 
 ## Key Modules
 
@@ -44,13 +44,13 @@ This system covers the complete school lifecycle:
 | Inventory & Assets | Asset registration, categories, dead stock tracking |
 | Expenses | School spending categories and ledger records |
 | Settings & School Profile | Branding, school information, and editable class defaults: Nursery/KG, One to Ten, and First/Second Year |
-| Backup & Restore | MySQL data and uploads backup and recovery |
+| Backup & Restore | Supabase data and uploads backup and recovery |
 | AI School Assistant | Natural-language support queries for school operations |
 
 ## Technology Stack
 
 - Backend: PHP 7.4+ / 8.x
-- Database: MySQL 5.7+ or MariaDB 10.3+ with PDO MySQL enabled
+- Database: Supabase Postgres with PostgREST
 - Frontend: HTML5, JavaScript, CSS
 - Styling: Tailwind CSS
 - Charts: Chart.js
@@ -121,7 +121,7 @@ This system covers the complete school lifecycle:
 - Role-based access control
 - Secure admin verification workflows
 - Backup and restore management
-- MySQL-backed application data and configuration
+- Supabase-backed application data and configuration
 - Controlled application reset process
 
 ### 9. AI School Assistant
@@ -148,22 +148,22 @@ This structure allows the application to remain self-contained and easy to deplo
 
 ```text
 sms-online/
-├── api/                  # AJAX/API endpoints for actions and reporting
-├── includes/             # shared PHP code, database logic, auth, headers/footers
-├── pages/                # user-facing admin, parent, and teacher screens
-├── assets/               # frontend static assets
-├── README.md             # project overview and setup guide
-├── DOCUMENTATION.md      # documentation and product details
-├── composer.json         # Composer metadata
-├── index.php             # application entry
-├── login.php             # login page
-├── install.php           # installation flow
-├── maintenance.php       # maintenance page
-├── logout.php            # logout handler
-├── parent_logout.php     # parent logout handler
-├── start_system.vbs      # Windows launcher helper
-├── splash.hta            # splash screen helper
-└── ...                   # other feature scripts and utilities
+â”œâ”€â”€ api/                  # AJAX/API endpoints for actions and reporting
+â”œâ”€â”€ includes/             # shared PHP code, database logic, auth, headers/footers
+â”œâ”€â”€ pages/                # user-facing admin, parent, and teacher screens
+â”œâ”€â”€ assets/               # frontend static assets
+â”œâ”€â”€ README.md             # project overview and setup guide
+â”œâ”€â”€ DOCUMENTATION.md      # documentation and product details
+â”œâ”€â”€ composer.json         # Composer metadata
+â”œâ”€â”€ index.php             # application entry
+â”œâ”€â”€ login.php             # login page
+â”œâ”€â”€ install.php           # installation flow
+â”œâ”€â”€ maintenance.php       # maintenance page
+â”œâ”€â”€ logout.php            # logout handler
+â”œâ”€â”€ parent_logout.php     # parent logout handler
+â”œâ”€â”€ start_system.vbs      # Windows launcher helper
+â”œâ”€â”€ splash.hta            # splash screen helper
+â””â”€â”€ ...                   # other feature scripts and utilities
 ```
 
 ## Installation
@@ -202,60 +202,28 @@ http://localhost/sms-online
 http://localhost/sms-online/install.php
 ```
 
-5. Configure the MySQL environment variables below, then complete setup and configure admin credentials.
+5. Configure the Supabase environment variables below, then complete setup and configure admin credentials.
 
-### MySQL configuration
+### Supabase configuration
 
-Create a MySQL database and a dedicated database user, then configure these environment variables for the PHP/Apache process:
+Configure these PHP environment variables:
 
 ```text
-SMS_DB_HOST (defaults to 127.0.0.1)
-SMS_DB_PORT (defaults to 3306)
-SMS_DB_NAME
-SMS_DB_USER
-SMS_DB_PASSWORD
+SUPABASE_URL=https://dquuuavjspnxpzmyowew.supabase.co
+SUPABASE_ANON_KEY=your-publishable-or-anon-key
 ```
 
-For a default local XAMPP installation where MySQL uses `root` with no password, create `includes/database_config.local.php` with:
+For a manual deployment, create `includes/supabase_config.local.php`:
 
 ```php
 <?php
 return [
-    'SMS_DB_HOST' => '127.0.0.1',
-    'SMS_DB_PORT' => '3306',
-    'SMS_DB_NAME' => 'sms_online',
-    'SMS_DB_USER' => 'root',
-    'SMS_DB_PASSWORD' => '',
+    'SUPABASE_URL' => 'https://dquuuavjspnxpzmyowew.supabase.co',
+    'SUPABASE_ANON_KEY' => 'your-publishable-or-anon-key',
 ];
 ```
 
-Change these values if your local MySQL database or account differs. This private config file is ignored by Git.
-
-For shared hosting such as InfinityFree, use the database host, name, username, and password shown in its control panel. If the host does not let you set PHP environment variables, create `includes/database_config.local.php` on the server (do not commit it) with:
-
-```php
-<?php
-return [
-    'SMS_DB_HOST' => 'database-host-from-your-hosting-panel',
-    'SMS_DB_PORT' => '3306',
-    'SMS_DB_NAME' => 'database-name-from-your-hosting-panel',
-    'SMS_DB_USER' => 'database-username-from-your-hosting-panel',
-    'SMS_DB_PASSWORD' => 'your-database-password',
-];
-```
-
-Replace every example value with the exact database details from the hosting panel. Environment variables take precedence over this file. The file is excluded from Git so database credentials are not pushed to GitHub.
-
-For the GitHub Actions FTP deployment, add these repository Actions secrets under **Settings → Secrets and variables → Actions**: `SMS_DB_HOST`, `SMS_DB_NAME`, `SMS_DB_USER`, and `SMS_DB_PASSWORD`. Optionally add `SMS_DB_PORT` (defaults to `3306`). The deploy workflow creates the ignored local config from these secrets for the upload and removes it from the runner afterward. FTP secrets only authenticate file transfer; they do not provide MySQL credentials. If deploying manually over FTP, upload the config file yourself with the values from the hosting control panel.
-
-The application creates its data tables in this database automatically. For an existing installation, configure the database and import local CSV data from the project root using:
-
-```bash
-php migrate_csv_to_mysql.php
-```
-
-Keep the original `data/*.csv` files until the migration completes and verify the imported records before archiving them. Legacy settings JSON files are imported when present.
-The database user must be allowed to create and alter tables, and to select, insert, update, and delete records in the configured database.
+This private file is ignored by Git. For GitHub Actions, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets. The deployment workflow creates and removes the local config automatically.
 
 ### Optional server configuration
 
@@ -296,10 +264,10 @@ Do not commit private values. Create the school administrator account in the ins
 ## Security Notes
 
 - The app is intended for private institutional use.
-- Data is stored in the configured MySQL database and should be protected with appropriate database permissions and backups.
+- Data is stored in Supabase Postgres and should be protected with appropriate RLS policies and backups.
 - Backup and restore features support secure recovery workflows.
 - Role restrictions are built into the application for sensitive administrative functions.
-- Application data is stored in MySQL; deployment updates are managed by the web-hosting/deployment process.
+- Application data is stored in Supabase; deployment updates are managed by the web-hosting/deployment process.
 
 ## Developer and Ownership
 

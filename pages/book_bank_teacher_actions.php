@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require_once '../includes/auth_session.php';
 require_once '../includes/book_db.php';
 require_once '../includes/db.php';
@@ -14,7 +14,7 @@ $bookDb = new BookDatabase();
 
 // Get Teacher Details
 $teacher = null;
-$csvFile = MysqlCsvStorage::path('teachers.csv');
+$csvFile = SupabaseCsvStorage::path('teachers.csv');
 if (($handle = fopen($csvFile, "r")) !== FALSE) {
     $header = fgetcsv($handle);
     while (($data = fgetcsv($handle)) !== FALSE) {
@@ -228,3 +228,4 @@ $availableBooks = array_filter($bookDb->getAllBooks(), function($b) {
 </script>
 
 <?php include '../includes/footer.php'; ?>
+

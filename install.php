@@ -1,9 +1,9 @@
-<?php
+﻿<?php
 /**
  * SMS Installation Wizard
  * Premium Multi-Step Interface
  */
-require_once __DIR__ . '/includes/MysqlCsvStorage.php';
+require_once __DIR__ . '/includes/SupabaseCsvStorage.php';
 require_once __DIR__ . '/includes/install_check.php';
 ?>
 <!DOCTYPE html>
@@ -336,9 +336,19 @@ require_once __DIR__ . '/includes/install_check.php';
             }
 
             try {
+                const parseJson = async (response) => {
+                    const text = (await response.text()).replace(/^(?:\uFEFF)+/, '').trim();
+                    try {
+                        return JSON.parse(text);
+                    } catch (error) {
+                        console.error('Server returned invalid JSON:', text);
+                        throw new Error('Server returned an invalid response. Check PHP error logs.');
+                    }
+                };
+
                 // First call: Save Settings
                 const res1 = await fetch('api/installer_actions.php?action=save_settings', { method: 'POST', body: fd });
-                const data1 = await res1.json();
+                const data1 = await parseJson(res1);
                 
                 if (!data1.success) {
                     throw new Error(data1.message || "Failed to save school settings.");
@@ -352,7 +362,7 @@ require_once __DIR__ . '/includes/install_check.php';
                 adFd.append('password', document.getElementById('adm-pass').value);
 
                 const res2 = await fetch('api/installer_actions.php?action=create_admin', { method: 'POST', body: adFd });
-                const data2 = await res2.json();
+                const data2 = await parseJson(res2);
 
                 if (!data2.success) {
                     throw new Error(data2.message || "Failed to create admin account.");
@@ -372,3 +382,4 @@ require_once __DIR__ . '/includes/install_check.php';
     </script>
 </body>
 </html>
+

@@ -1,13 +1,13 @@
-<?php
+﻿<?php
 /**
  * Installation Check
  * 
- * Verifies if the MySQL data store is initialized.
+ * Verifies if the Supabase data store is initialized.
  * Redirects to install.php when the core data set is missing.
  */
 
 function isInstalled() {
-    return MysqlCsvStorage::isInstalled();
+    return SupabaseCsvStorage::isInstalled();
 }
 
 // Global Redirect Logic
@@ -32,3 +32,4 @@ if (!isInstalled()) {
         exit();
     }
 }
+
