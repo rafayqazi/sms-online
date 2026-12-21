@@ -15,7 +15,7 @@ class SupabaseCsvStorage {
         return $directory . DIRECTORY_SEPARATOR . $kind . '-' . hash('sha256', $key) . '.cache';
     }
 
-    private static function readCache($kind, $key, $ttl = 5) {
+    private static function readCache($kind, $key, $ttl = 300) {
         $path = self::cachePath($kind, $key);
         if (!is_file($path) || (time() - (int)@filemtime($path)) > $ttl) {
             return null;
@@ -87,6 +87,9 @@ class SupabaseCsvStorage {
         curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
         curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
+        curl_setopt($ch, CURLOPT_ENCODING, '');
+        curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
             $headers[] = 'Content-Type: application/json';
