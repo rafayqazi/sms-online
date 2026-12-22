@@ -190,15 +190,26 @@ endif; ?>
     </div>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 mb-6">
     <a href="pages/students.php" class="group bg-white dark:bg-gray-900 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 border-l-4 border-l-primary hover:shadow-md transition-shadow block">
         <div class="flex items-start justify-between">
             <div>
                 <div class="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Enrolled Students</div>
                 <div class="text-3xl font-bold text-gray-800 dark:text-gray-100"><?php echo number_format($totalStudents); ?></div>
-                <div class="text-xs text-gray-500 dark:text-gray-400 mt-2"><?php echo number_format(count($classes)); ?> classes · <?php echo number_format($alumniCount); ?> alumni</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 mt-2"><?php echo number_format(count($classes)); ?> classes</div>
             </div>
             <span class="w-11 h-11 rounded-xl bg-green-50 dark:bg-green-950/40 text-primary flex items-center justify-center text-lg"><i class="fas fa-user-graduate"></i></span>
+        </div>
+    </a>
+
+    <a href="pages/alumni.php" class="group bg-white dark:bg-gray-900 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 border-l-4 border-l-purple-500 hover:shadow-md transition-shadow block">
+        <div class="flex items-start justify-between">
+            <div>
+                <div class="text-gray-500 dark:text-gray-400 text-xs font-bold uppercase tracking-wider mb-2">Alumni Students</div>
+                <div class="text-3xl font-bold text-purple-600 dark:text-purple-400"><?php echo number_format($alumniCount); ?></div>
+                <div class="text-xs text-gray-500 dark:text-gray-400 mt-2">Graduated / Left</div>
+            </div>
+            <span class="w-11 h-11 rounded-xl bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 flex items-center justify-center text-lg"><i class="fas fa-graduation-cap"></i></span>
         </div>
     </a>
 
