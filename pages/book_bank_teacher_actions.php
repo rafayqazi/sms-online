@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once '../includes/auth_session.php';
 require_once '../includes/book_db.php';
 require_once '../includes/db.php';

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 function formatCnic($cnic) {
     // Remove any non-numeric characters
     $cnic = preg_replace('/[^0-9]/', '', $cnic);

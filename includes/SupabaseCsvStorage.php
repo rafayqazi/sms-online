@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class SupabaseCsvStorage {
     private static $config;
     private static $datasetCache = [];

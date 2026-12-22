@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // Start session the same way auth_session does
 session_set_cookie_params([
     'lifetime' => 86400,

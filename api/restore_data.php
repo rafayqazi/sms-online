@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 // api/restore_data.php
 
 // Ensure strict JSON output even if errors occur

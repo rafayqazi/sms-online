@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * Installation Check
  * 

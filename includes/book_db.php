@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class BookDatabase {
     private $inventoryFile;
     private $issuedFile;

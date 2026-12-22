@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 /**
  * SMS Installation Wizard
  * Premium Multi-Step Interface
