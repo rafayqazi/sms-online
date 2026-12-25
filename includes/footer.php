@@ -22,7 +22,7 @@
                 if (canAccessPage('students.php')) {
                     $mobileNavCandidates[] = [
                         'label' => 'Students',
-                        'icon' => 'fa-user-graduate',
+                        'icon' => 'fa-graduation-cap',
                         'url' => $base_path . 'pages/students.php',
                         'pages' => ['students.php', 'student_form.php', 'student_profile.php', 'promote_students.php', 'alumni.php']
                     ];
@@ -33,7 +33,7 @@
                 if (canAccessPage($attendancePage)) {
                     $mobileNavCandidates[] = [
                         'label' => 'Attendance',
-                        'icon' => 'fa-clipboard-check',
+                        'icon' => 'fa-qrcode',
                         'url' => $base_path . 'pages/' . $attendancePage,
                         'pages' => ['attendance.php', 'attendance_view.php', 'attendance_details.php', 'teacher_attendance.php', 'teacher_attendance_view.php']
                     ];
@@ -41,7 +41,7 @@
                 if (canAccessPage('fees.php')) {
                     $mobileNavCandidates[] = [
                         'label' => 'Fees',
-                        'icon' => 'fa-file-invoice-dollar',
+                        'icon' => 'fa-money-bill-wave',
                         'url' => $base_path . 'pages/fees.php',
                         'pages' => ['fees.php', 'print_fee_collection_report.php', 'print_fee_history.php', 'print_alumni_fees_report.php']
                     ];
