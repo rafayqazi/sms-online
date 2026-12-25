@@ -19,6 +19,14 @@
                         'pages' => ['index.php', 'teacher_dashboard.php']
                     ]
                 ];
+                if (canAccessPage('students.php')) {
+                    $mobileNavCandidates[] = [
+                        'label' => 'Students',
+                        'icon' => 'fa-user-graduate',
+                        'url' => $base_path . 'pages/students.php',
+                        'pages' => ['students.php', 'student_form.php', 'student_profile.php', 'promote_students.php', 'alumni.php']
+                    ];
+                }
                 $attendancePage = $isTeacherMenu
                     ? 'teacher_attendance.php'
                     : (canAccessPage('attendance.php') ? 'attendance.php' : 'attendance_view.php');
@@ -30,32 +38,27 @@
                         'pages' => ['attendance.php', 'attendance_view.php', 'attendance_details.php', 'teacher_attendance.php', 'teacher_attendance_view.php']
                     ];
                 }
-                foreach ([
-                    ['page' => 'students.php', 'label' => 'Students', 'icon' => 'fa-user-graduate', 'pages' => ['students.php', 'student_form.php', 'student_profile.php', 'promote_students.php', 'alumni.php']],
-                    ['page' => 'inventory.php', 'label' => 'Inventory', 'icon' => 'fa-boxes-stacked', 'pages' => ['inventory.php', 'inventory_form.php', 'categories.php', 'dead_stock.php']]
-                ] as $mobileNavCandidate) {
-                    if (canAccessPage($mobileNavCandidate['page'])) {
-                        $mobileNavCandidates[] = [
-                            'label' => $mobileNavCandidate['label'],
-                            'icon' => $mobileNavCandidate['icon'],
-                            'url' => $base_path . 'pages/' . $mobileNavCandidate['page'],
-                            'pages' => $mobileNavCandidate['pages']
-                        ];
-                    }
+                if (canAccessPage('fees.php')) {
+                    $mobileNavCandidates[] = [
+                        'label' => 'Fees',
+                        'icon' => 'fa-file-invoice-dollar',
+                        'url' => $base_path . 'pages/fees.php',
+                        'pages' => ['fees.php', 'print_fee_collection_report.php', 'print_fee_history.php', 'print_alumni_fees_report.php']
+                    ];
                 }
-                $mobileNavItems = array_slice($mobileNavCandidates, 0, 3);
+                $mobileNavItems = $mobileNavCandidates;
                 ?>
-                <nav class="mobile-bottom-nav md:hidden" aria-label="Quick navigation">
+                <nav class="mobile-bottom-nav md:hidden" style="--mobile-nav-count: <?php echo count($mobileNavItems) + 1; ?>" aria-label="Quick navigation">
                     <?php foreach ($mobileNavItems as $mobileNavItem): ?>
                         <?php $isMobileNavActive = in_array($currentPage, $mobileNavItem['pages'], true); ?>
                         <a href="<?php echo htmlspecialchars($mobileNavItem['url']); ?>"
-                           class="mobile-bottom-nav-item <?php echo $isMobileNavActive ? 'active' : ''; ?>"
+                           class="mobile-bottom-nav-item <?php echo $isMobileNavActive ? 'active' : ''; ?> <?php echo $mobileNavItem['label'] === 'Attendance' ? 'mobile-bottom-nav-item--primary' : ''; ?>"
                            <?php echo $isMobileNavActive ? 'aria-current="page"' : ''; ?>>
                             <i class="fas <?php echo htmlspecialchars($mobileNavItem['icon']); ?>" aria-hidden="true"></i>
                             <span><?php echo htmlspecialchars($mobileNavItem['label']); ?></span>
                         </a>
                     <?php endforeach; ?>
-                    <button id="mobile-more-btn" class="mobile-bottom-nav-item" type="button" aria-label="Open sidebar menu" aria-controls="sidebar">
+                    <button id="mobile-more-btn" class="mobile-bottom-nav-item" type="button" aria-label="Open menu" aria-controls="sidebar">
                         <i class="fas fa-ellipsis" aria-hidden="true"></i>
                         <span>More</span>
                     </button>
