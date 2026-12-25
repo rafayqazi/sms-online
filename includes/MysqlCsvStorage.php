@@ -1,46 +1,19 @@
 <?php
-class SupabaseCsvStorage {
-    private static $config;
+class MysqlCsvStorage {
+    private static $pdo;
+    private static $schemaInitialized = false;
     private static $datasetCache = [];
     private static $datasetExistsCache = [];
     private static $appConfigCache = [];
     private static $datasetListCache = null;
     private static $appConfigListCache = null;
 
-    private static function cachePath($kind, $key) {
-        $directory = rtrim(sys_get_temp_dir(), '\\/') . DIRECTORY_SEPARATOR . 'sms-online-supabase';
-        if (!is_dir($directory)) {
-            @mkdir($directory, 0700, true);
-        }
-        return $directory . DIRECTORY_SEPARATOR . $kind . '-' . hash('sha256', $key) . '.cache';
-    }
-
-    private static function readCache($kind, $key, $ttl = 300) {
-        $path = self::cachePath($kind, $key);
-        if (!is_file($path) || (time() - (int)@filemtime($path)) > $ttl) {
-            return null;
-        }
-        $value = @file_get_contents($path);
-        return $value === false ? null : $value;
-    }
-
-    private static function writeCache($kind, $key, $value) {
-        @file_put_contents(self::cachePath($kind, $key), $value, LOCK_EX);
-    }
-
-    private static function deleteCache($kind, $key) {
-        $path = self::cachePath($kind, $key);
-        if (is_file($path)) {
-            @unlink($path);
-        }
-    }
-
     public static function connection() {
-        if (is_array(self::$config)) {
-            return self::$config;
+        if (self::$pdo instanceof PDO) {
+            return self::$pdo;
         }
 
-        $configFile = __DIR__ . '/supabase_config.local.php';
+        $configFile = __DIR__ . '/database_config.local.php';
         $config = is_file($configFile) ? require $configFile : [];
         if (!is_array($config)) {
             throw new RuntimeException('Database configuration must return an array.');
@@ -56,55 +29,52 @@ class SupabaseCsvStorage {
                 : $default;
         };
 
-        $url = rtrim(trim($setting('SUPABASE_URL')), '/');
-        $key = trim($setting('SUPABASE_ANON_KEY'));
-        if ($key === '') {
-            $key = trim($setting('SUPABASE_PUBLISHABLE_KEY'));
-        }
-        if ($url === '' || $key === '') {
+        $host = trim($setting('SMS_DB_HOST'));
+        $port = trim($setting('SMS_DB_PORT', '3306'));
+        $database = trim($setting('SMS_DB_NAME'));
+        $username = $setting('SMS_DB_USER');
+        $password = $setting('SMS_DB_PASSWORD');
+
+        if ($host === '' || $database === '' || $username === '') {
             throw new RuntimeException(
-                'Configure SUPABASE_URL and SUPABASE_ANON_KEY in the PHP environment or includes/supabase_config.local.php.'
+                'Configure SMS_DB_HOST, SMS_DB_NAME, and SMS_DB_USER in the PHP environment or includes/database_config.local.php.'
             );
         }
-        if (!preg_match('#^https://[^\\s]+$#', $url)) {
-            throw new RuntimeException('SUPABASE_URL must be a valid HTTPS URL.');
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $database)) {
+            throw new RuntimeException('SMS_DB_NAME may contain only letters, numbers, and underscores.');
+        }
+        if (!ctype_digit($port) || (int)$port < 1 || (int)$port > 65535) {
+            throw new RuntimeException('SMS_DB_PORT must be a valid TCP port.');
         }
 
-        self::$config = ['url' => $url, 'key' => $key];
-        return self::$config;
-    }
-
-    private static function request($method, $path, $body = null, $extraHeaders = []) {
-        $config = self::connection();
-        $headers = array_merge([
-            'apikey: ' . $config['key'],
-            'Authorization: Bearer ' . $config['key'],
-            'Accept: application/json',
-        ], $extraHeaders);
-
-        $ch = curl_init($config['url'] . '/rest/v1/' . $path);
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_CUSTOMREQUEST, $method);
-        curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
-        curl_setopt($ch, CURLOPT_TIMEOUT, 30);
-        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 5);
-        curl_setopt($ch, CURLOPT_ENCODING, '');
-        curl_setopt($ch, CURLOPT_TCP_KEEPALIVE, 1);
-        if ($body !== null) {
-            curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body, JSON_UNESCAPED_UNICODE));
-            $headers[] = 'Content-Type: application/json';
-            curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
+        $dsn = 'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4';
+        try {
+            self::$pdo = new PDO($dsn, $username, $password, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+        } catch (PDOException $exception) {
+            throw new RuntimeException('MySQL connection failed: ' . $exception->getMessage(), 0, $exception);
         }
 
-        $response = curl_exec($ch);
-        $status = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-        if ($response === false || $status < 200 || $status >= 300) {
-            throw new RuntimeException('Supabase request failed (' . $status . '): ' . ($error ?: $response));
+        if (!self::$schemaInitialized) {
+            self::$pdo->exec(
+                'CREATE TABLE IF NOT EXISTS sms_data_sets (
+                    dataset_name VARCHAR(191) NOT NULL PRIMARY KEY,
+                    contents LONGTEXT NOT NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+            );
+            self::$pdo->exec(
+                'CREATE TABLE IF NOT EXISTS sms_app_config (
+                    config_key VARCHAR(191) NOT NULL PRIMARY KEY,
+                    config_value LONGTEXT NOT NULL
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+            );
+            self::$schemaInitialized = true;
         }
-        $decoded = json_decode($response, true);
-        return is_array($decoded) ? $decoded : [];
+
+        return self::$pdo;
     }
 
     public static function path($datasetName) {
@@ -113,27 +83,27 @@ class SupabaseCsvStorage {
             throw new InvalidArgumentException('Invalid data set name.');
         }
         self::connection();
-        return 'supabasecsv://' . rawurlencode($datasetName);
+        return 'mysqlcsv://' . rawurlencode($datasetName);
     }
 
     public static function isInstalled() {
         $settings = self::readDataset('settings.csv');
         if ($settings !== false) {
-        $stream = fopen('php://temp', 'w+b');
-        fwrite($stream, $settings);
-        rewind($stream);
-        $headers = fgetcsv($stream);
-        $values = fgetcsv($stream);
-        fclose($stream);
-        if (is_array($headers) && is_array($values)) {
-            $values = array_slice(array_pad($values, count($headers), ''), 0, count($headers));
-            $data = array_combine($headers, $values);
-            if (is_array($data)
-                && !empty($data['admin_username'])
-                && !empty($data['admin_password_hash'])) {
-                return true;
+            $stream = fopen('php://temp', 'w+b');
+            fwrite($stream, $settings);
+            rewind($stream);
+            $headers = fgetcsv($stream);
+            $values = fgetcsv($stream);
+            fclose($stream);
+            if (is_array($headers) && is_array($values)) {
+                $values = array_slice(array_pad($values, count($headers), ''), 0, count($headers));
+                $data = array_combine($headers, $values);
+                if (is_array($data)
+                    && !empty($data['admin_username'])
+                    && !empty($data['admin_password_hash'])) {
+                    return true;
+                }
             }
-        }
         }
         return self::hasAdministratorRole();
     }
@@ -142,15 +112,11 @@ class SupabaseCsvStorage {
         if (array_key_exists($datasetName, self::$datasetExistsCache)) {
             return self::$datasetExistsCache[$datasetName];
         }
-        if (self::readCache('dataset', $datasetName) !== null) {
-            self::$datasetExistsCache[$datasetName] = true;
-            return true;
-        }
-        $rows = self::request(
-            'GET',
-            'sms_csv_datasets?select=dataset_name&dataset_name=eq.' . rawurlencode($datasetName)
+        $statement = self::connection()->prepare(
+            'SELECT 1 FROM sms_data_sets WHERE dataset_name = :dataset_name LIMIT 1'
         );
-        self::$datasetExistsCache[$datasetName] = !empty($rows);
+        $statement->execute(['dataset_name' => $datasetName]);
+        self::$datasetExistsCache[$datasetName] = (bool)$statement->fetchColumn();
         return self::$datasetExistsCache[$datasetName];
     }
 
@@ -196,19 +162,12 @@ class SupabaseCsvStorage {
         if (array_key_exists($key, self::$appConfigCache)) {
             return self::$appConfigCache[$key];
         }
-        $cached = self::readCache('config', $key);
-        if ($cached !== null) {
-            self::$appConfigCache[$key] = $cached === '' ? null : $cached;
-            return self::$appConfigCache[$key];
-        }
-        $rows = self::request(
-            'GET',
-            'sms_app_config?select=config_value&config_key=eq.' . rawurlencode($key)
+        $statement = self::connection()->prepare(
+            'SELECT config_value FROM sms_app_config WHERE config_key = :config_key LIMIT 1'
         );
-        self::$appConfigCache[$key] = isset($rows[0]['config_value']) ? (string)$rows[0]['config_value'] : null;
-        if (self::$appConfigCache[$key] !== null) {
-            self::writeCache('config', $key, self::$appConfigCache[$key]);
-        }
+        $statement->execute(['config_key' => $key]);
+        $value = $statement->fetchColumn();
+        self::$appConfigCache[$key] = $value === false ? null : (string)$value;
         return self::$appConfigCache[$key];
     }
 
@@ -216,7 +175,9 @@ class SupabaseCsvStorage {
         if (is_array(self::$appConfigListCache)) {
             return self::$appConfigListCache;
         }
-        $rows = self::request('GET', 'sms_app_config?select=config_key,config_value&order=config_key.asc');
+        $rows = self::connection()->query(
+            'SELECT config_key, config_value FROM sms_app_config ORDER BY config_key ASC'
+        )->fetchAll();
         $configs = [];
         foreach ($rows as $row) {
             $configs[(string)$row['config_key']] = (string)$row['config_value'];
@@ -226,22 +187,21 @@ class SupabaseCsvStorage {
     }
 
     public static function clearAppConfigs() {
-        self::request('DELETE', 'sms_app_config');
+        self::connection()->exec('DELETE FROM sms_app_config');
         self::$appConfigCache = [];
         self::$appConfigListCache = [];
         return true;
     }
 
     public static function setAppConfig($key, $value) {
-        self::request(
-            'POST',
-            'sms_app_config',
-            ['config_key' => $key, 'config_value' => $value],
-            ['Prefer: resolution=merge-duplicates']
+        $statement = self::connection()->prepare(
+            'INSERT INTO sms_app_config (config_key, config_value)
+             VALUES (:config_key, :config_value)
+             ON DUPLICATE KEY UPDATE config_value = VALUES(config_value)'
         );
+        $statement->execute(['config_key' => $key, 'config_value' => $value]);
         self::$appConfigCache[$key] = $value;
         self::$appConfigListCache = null;
-        self::writeCache('config', $key, $value);
         return true;
     }
 
@@ -249,12 +209,12 @@ class SupabaseCsvStorage {
         if (is_array(self::$datasetListCache)) {
             return self::$datasetListCache;
         }
-        $rows = self::request('GET', 'sms_csv_datasets?select=dataset_name&order=dataset_name.asc');
-        $datasets = [];
-        foreach ($rows as $row) {
-            $datasets[] = (string)$row['dataset_name'];
-        }
-        self::$datasetListCache = $datasets;
+        $rows = self::connection()->query(
+            'SELECT dataset_name FROM sms_data_sets ORDER BY dataset_name ASC'
+        )->fetchAll();
+        self::$datasetListCache = array_map(function ($row) {
+            return (string)$row['dataset_name'];
+        }, $rows);
         return self::$datasetListCache;
     }
 
@@ -262,52 +222,42 @@ class SupabaseCsvStorage {
         if (array_key_exists($datasetName, self::$datasetCache)) {
             return self::$datasetCache[$datasetName];
         }
-        $cached = self::readCache('dataset', $datasetName);
-        if ($cached !== null) {
-            self::$datasetCache[$datasetName] = $cached;
-            self::$datasetExistsCache[$datasetName] = true;
-            return $cached;
-        }
-        $rows = self::request(
-            'GET',
-            'sms_csv_datasets?select=contents&dataset_name=eq.' . rawurlencode($datasetName)
+        $statement = self::connection()->prepare(
+            'SELECT contents FROM sms_data_sets WHERE dataset_name = :dataset_name LIMIT 1'
         );
-        self::$datasetCache[$datasetName] = isset($rows[0]['contents']) ? (string)$rows[0]['contents'] : false;
-        self::$datasetExistsCache[$datasetName] = isset($rows[0]['contents']);
-        if (self::$datasetCache[$datasetName] !== false) {
-            self::writeCache('dataset', $datasetName, self::$datasetCache[$datasetName]);
-        }
+        $statement->execute(['dataset_name' => $datasetName]);
+        $contents = $statement->fetchColumn();
+        self::$datasetCache[$datasetName] = $contents === false ? false : (string)$contents;
+        self::$datasetExistsCache[$datasetName] = $contents !== false;
         return self::$datasetCache[$datasetName];
     }
 
     public static function writeDataset($datasetName, $contents) {
-        self::request(
-            'POST',
-            'sms_csv_datasets',
-            ['dataset_name' => $datasetName, 'contents' => $contents],
-            ['Prefer: resolution=merge-duplicates']
+        $statement = self::connection()->prepare(
+            'INSERT INTO sms_data_sets (dataset_name, contents)
+             VALUES (:dataset_name, :contents)
+             ON DUPLICATE KEY UPDATE contents = VALUES(contents)'
         );
+        $statement->execute(['dataset_name' => $datasetName, 'contents' => $contents]);
         self::$datasetCache[$datasetName] = $contents;
         self::$datasetExistsCache[$datasetName] = true;
         self::$datasetListCache = null;
-        self::writeCache('dataset', $datasetName, $contents);
         return true;
     }
 
     public static function deleteDataset($datasetName) {
-        self::request(
-            'DELETE',
-            'sms_csv_datasets?dataset_name=eq.' . rawurlencode($datasetName)
+        $statement = self::connection()->prepare(
+            'DELETE FROM sms_data_sets WHERE dataset_name = :dataset_name'
         );
+        $statement->execute(['dataset_name' => $datasetName]);
         self::$datasetCache[$datasetName] = false;
         self::$datasetExistsCache[$datasetName] = false;
         self::$datasetListCache = null;
-        self::deleteCache('dataset', $datasetName);
         return true;
     }
 }
 
-class SupabaseCsvStream {
+class MysqlCsvStream {
     public $context;
     private $datasetName;
     private $contents = '';
@@ -322,7 +272,7 @@ class SupabaseCsvStream {
         }
         $this->datasetName = $datasetName;
         $this->writable = strpos($mode, 'w') !== false || strpos($mode, 'a') !== false || strpos($mode, 'x') !== false || strpos($mode, 'c') !== false || strpos($mode, '+') !== false;
-        $exists = SupabaseCsvStorage::readDataset($datasetName);
+        $exists = MysqlCsvStorage::readDataset($datasetName);
         if (strpos($mode, 'r') !== false && strpos($mode, '+') === false && $exists === false) {
             return false;
         }
@@ -372,14 +322,14 @@ class SupabaseCsvStream {
     public function stream_stat() { return $this->statArray(); }
     public function url_stat($path, $flags) {
         $datasetName = rawurldecode((string)parse_url($path, PHP_URL_HOST));
-        if (!SupabaseCsvStorage::datasetExists($datasetName)) {
+        if (!MysqlCsvStorage::datasetExists($datasetName)) {
             return false;
         }
         return $this->statArray();
     }
     public function stream_flush() {
         if ($this->writable && $this->dirty) {
-            SupabaseCsvStorage::writeDataset($this->datasetName, $this->contents);
+            MysqlCsvStorage::writeDataset($this->datasetName, $this->contents);
             $this->dirty = false;
         }
         return true;
@@ -410,7 +360,6 @@ class SupabaseCsvStream {
     }
 }
 
-if (!in_array('supabasecsv', stream_get_wrappers(), true)) {
-    stream_wrapper_register('supabasecsv', SupabaseCsvStream::class);
+if (!in_array('mysqlcsv', stream_get_wrappers(), true)) {
+    stream_wrapper_register('mysqlcsv', MysqlCsvStream::class);
 }
-

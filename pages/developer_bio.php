@@ -37,7 +37,7 @@ include '../includes/header.php';
                         </div>
                     </div>
                     <div class="flex items-center justify-between">
-                        <span class="text-indigo-200 text-sm">Supabase/Postgres</span>
+                        <span class="text-indigo-200 text-sm">MySQL</span>
                         <div class="w-32 h-2 bg-indigo-700 rounded-full overflow-hidden">
                             <div class="bg-green-400 h-full w-[90%]"></div>
                         </div>
@@ -155,7 +155,7 @@ include '../includes/header.php';
                 </h3>
                 <div class="flex flex-wrap gap-2">
                     <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">PHP 8.x</span>
-                    <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">Supabase</span>
+                    <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">MySQL</span>
                     <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">Tailwind CSS</span>
                     <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">JavaScript</span>
                     <span class="px-3 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-lg border border-indigo-100">AJAX</span>

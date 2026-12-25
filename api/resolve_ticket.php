@@ -57,7 +57,7 @@ if ($status === 'Custom' && !empty($customMessage)) {
 }
 
 // Save the resolution record
-$file = SupabaseCsvStorage::path('resolved_tickets.csv');
+$file = MysqlCsvStorage::path('resolved_tickets.csv');
 $resHeaders = ['id', 'recipient_id', 'recipient_type', 'status', 'message', 'resolved_at', 'resolved_by'];
 
 if (!file_exists($file)) {

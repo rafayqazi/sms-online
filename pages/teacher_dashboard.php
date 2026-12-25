@@ -53,7 +53,7 @@ foreach ($allStudents as $student) {
 }
 
 // Get Salary Data for this teacher
-$salaryFile = SupabaseCsvStorage::path('salary_payments.csv');
+$salaryFile = MysqlCsvStorage::path('salary_payments.csv');
 $teacherSalaries = [];
 $latestSalary = null;
 

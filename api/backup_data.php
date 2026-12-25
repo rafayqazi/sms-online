@@ -45,27 +45,27 @@ function addDirectoryToZip($zip, $dirPath, $zipPath = '') {
     return $count;
 }
 
-// Export Supabase data sets in CSV format for portability.
+// Export MySQL data sets in CSV format for portability.
 $zip->addEmptyDir('data');
 $dataCount = 0;
-foreach (SupabaseCsvStorage::listDatasets() as $dataset) {
-    $contents = file_get_contents(SupabaseCsvStorage::path($dataset));
+foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+    $contents = file_get_contents(MysqlCsvStorage::path($dataset));
     if ($contents === false || !$zip->addFromString('data/' . $dataset, $contents)) {
         $zip->close();
         @unlink($tempZip);
         http_response_code(500);
         header('Content-Type: application/json');
-        die(json_encode(['error' => 'Could not add Supabase data to backup.']));
+        die(json_encode(['error' => 'Could not add MySQL data to backup.']));
     }
     $dataCount++;
 }
-foreach (SupabaseCsvStorage::listAppConfigs() as $key => $contents) {
+foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
     if (!$zip->addFromString('data/' . $key . '.json', $contents)) {
         $zip->close();
         @unlink($tempZip);
         http_response_code(500);
         header('Content-Type: application/json');
-        die(json_encode(['error' => 'Could not add Supabase configuration to backup.']));
+        die(json_encode(['error' => 'Could not add MySQL configuration to backup.']));
     }
 }
 

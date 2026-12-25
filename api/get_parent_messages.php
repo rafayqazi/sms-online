@@ -20,7 +20,7 @@ $db->markMessagesAsRead($parentCnic, 'admin');
 
 // Get resolved tickets for this parent
 $resolvedTickets = [];
-$resolvedFile = SupabaseCsvStorage::path('resolved_tickets.csv');
+$resolvedFile = MysqlCsvStorage::path('resolved_tickets.csv');
 if (file_exists($resolvedFile)) {
     $handle = fopen($resolvedFile, 'r');
     $headers = fgetcsv($handle, 0, ',');

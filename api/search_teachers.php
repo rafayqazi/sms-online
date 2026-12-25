@@ -15,7 +15,7 @@ $db = new Database();
 
 // Get all teachers and filter
 $teachers = [];
-$csvFile = SupabaseCsvStorage::path('teachers.csv');
+$csvFile = MysqlCsvStorage::path('teachers.csv');
 
 if (($handle = fopen($csvFile, "r")) !== FALSE) {
     $header = fgetcsv($handle);

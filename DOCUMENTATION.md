@@ -1,4 +1,4 @@
-﻿# School Management System - Technical Documentation
+# School Management System - Technical Documentation
 
 ## Table of Contents
 1. [Project Overview](#project-overview)
@@ -21,7 +21,7 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 
 ### Technology Stack
 - **Backend**: PHP 7.4+
-- **Database**: Supabase PostgREST; existing CSV-shaped datasets are stored in SQL tables
+- **Database**: MySQL through PDO; CSV-compatible application datasets are stored in MySQL tables
 - **Frontend**: HTML5, TailwindCSS 3.4 (CDN)
 - **JavaScript**: Vanilla JS, Chart.js
 - **Icons**: Font Awesome 6.4.0
@@ -66,9 +66,9 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern:
            â”‚
            â†“
 â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
-â”‚   Supabase Data Layer           â”‚
-â”‚  - includes/SupabaseCsvStorage.phpâ”‚
-â”‚  - Supabase datasets and config â”‚
+â”‚   MySQL Data Layer              â”‚
+â”‚  - includes/MysqlCsvStorage.phpâ”‚
+â”‚  - MySQL datasets and config    â”‚
 â””â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”˜
 ```
 
@@ -168,7 +168,7 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ### 8. Communication & Support
 - **Messaging (`pages/messages.php`)**: Internal chat system between Teachers (Editors) and the Admin.
-- **Database Configuration**: Supabase URL and publishable key are supplied through environment variables.
+- **Database Configuration**: MySQL host, port, database, and credentials are supplied through environment variables or `includes/database_config.local.php`.
 
 ---
 
@@ -191,12 +191,14 @@ The system follows a bespoke **Model-View-Controller (MVC)** pattern:
 
 ## Installation Guide
 
-1. **Setup Server**: Install XAMPP or any PHP environment with cURL and ZipArchive enabled.
+1. **Setup Server**: Install XAMPP or any PHP environment with PDO MySQL and ZipArchive enabled.
 2. **Clone Project**: Place files in `htdocs` or `www`.
-3. **Supabase**: Configure `SUPABASE_URL` and `SUPABASE_ANON_KEY` for PHP.
+3. **MySQL**: Create a MySQL database and configure `SMS_DB_HOST`, `SMS_DB_PORT`, `SMS_DB_NAME`, `SMS_DB_USER`, and `SMS_DB_PASSWORD` for PHP, or create `includes/database_config.local.php`.
 4. **Permissions**: Ensure `uploads/` is writable by the web server.
-5. **Existing data**: Restore legacy data through the application's Backup & Restore workflow.
+5. **Existing data**: Restore an application backup through the Backup & Restore workflow; the data is written to MySQL.
 6. **Access**: Navigate to `http://localhost/sms-online`.
+
+Data from the previous hosted database is not fetched automatically. Export an application backup before switching and restore it after configuring MySQL.
 
 ---
 

@@ -3,7 +3,7 @@
  * SMS Installation Wizard
  * Premium Multi-Step Interface
  */
-require_once __DIR__ . '/includes/SupabaseCsvStorage.php';
+require_once __DIR__ . '/includes/MysqlCsvStorage.php';
 require_once __DIR__ . '/includes/install_check.php';
 ?>
 <!DOCTYPE html>

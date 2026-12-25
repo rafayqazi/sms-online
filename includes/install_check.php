@@ -2,12 +2,12 @@
 /**
  * Installation Check
  * 
- * Verifies if the Supabase data store is initialized.
+ * Verifies if the MySQL data store is initialized.
  * Redirects to install.php when the core data set is missing.
  */
 
 function isInstalled() {
-    return SupabaseCsvStorage::isInstalled();
+    return MysqlCsvStorage::isInstalled();
 }
 
 // Global Redirect Logic

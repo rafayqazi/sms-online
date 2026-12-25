@@ -50,14 +50,14 @@ if ($method === 'POST' && $action === 'logout') {
     $authorization = mobileAuthorizationHeader();
     if (stripos($authorization, 'Bearer ') === 0) {
         $token = trim(substr($authorization, 7));
-        $stored = SupabaseCsvStorage::getAppConfig('mobile_api_tokens');
+        $stored = MysqlCsvStorage::getAppConfig('mobile_api_tokens');
         $tokens = $stored ? json_decode($stored, true) : [];
         $tokens = is_array($tokens) ? $tokens : [];
         $hash = hash('sha256', $token);
         $tokens = array_values(array_filter($tokens, function ($item) use ($hash) {
             return ($item['token_hash'] ?? '') !== $hash;
         }));
-        SupabaseCsvStorage::setAppConfig('mobile_api_tokens', json_encode($tokens));
+        MysqlCsvStorage::setAppConfig('mobile_api_tokens', json_encode($tokens));
     }
     mobileJson(200, ['success' => true, 'message' => 'Logged out']);
 }
@@ -140,7 +140,7 @@ $identity['expires_at'] = $now + (30 * 24 * 60 * 60);
 $identity['token_hash'] = hash('sha256', $token);
 $identity['created_at'] = $now;
 
-$stored = SupabaseCsvStorage::getAppConfig('mobile_api_tokens');
+$stored = MysqlCsvStorage::getAppConfig('mobile_api_tokens');
 $tokens = $stored ? json_decode($stored, true) : [];
 $tokens = is_array($tokens) ? $tokens : [];
 $tokens = array_values(array_filter($tokens, function ($item) use ($now) {
@@ -150,7 +150,7 @@ $tokens[] = $identity;
 if (count($tokens) > 500) {
     $tokens = array_slice($tokens, -500);
 }
-SupabaseCsvStorage::setAppConfig('mobile_api_tokens', json_encode($tokens));
+MysqlCsvStorage::setAppConfig('mobile_api_tokens', json_encode($tokens));
 
 unset($identity['token_hash']);
 mobileJson(200, [

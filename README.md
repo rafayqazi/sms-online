@@ -27,7 +27,7 @@ This system covers the complete school lifecycle:
 - Supports deployment on local networks or hosted web servers
 - Focuses on practical administrative workflows rather than generic CRUD screens
 - Provides printable reports and certificates for real-world institutional use
-- Stores application records in Supabase under institutional control
+- Stores application records in a MySQL database under institutional control
 
 ## Key Modules
 
@@ -44,13 +44,13 @@ This system covers the complete school lifecycle:
 | Inventory & Assets | Asset registration, categories, dead stock tracking |
 | Expenses | School spending categories and ledger records |
 | Settings & School Profile | Branding, school information, and editable class defaults: Nursery/KG, One to Ten, and First/Second Year |
-| Backup & Restore | Supabase data and uploads backup and recovery |
+| Backup & Restore | MySQL data and uploads backup and recovery |
 | AI School Assistant | Natural-language support queries for school operations |
 
 ## Technology Stack
 
 - Backend: PHP 7.4+ / 8.x
-- Database: Supabase Postgres with PostgREST
+- Database: MySQL 5.7+ / MariaDB 10.3+ through PDO
 - Frontend: HTML5, JavaScript, CSS
 - Styling: Tailwind CSS
 - Charts: Chart.js
@@ -121,7 +121,7 @@ This system covers the complete school lifecycle:
 - Role-based access control
 - Secure admin verification workflows
 - Backup and restore management
-- Supabase-backed application data and configuration
+- MySQL-backed application data and configuration
 - Controlled application reset process
 
 ### 9. AI School Assistant
@@ -202,28 +202,42 @@ http://localhost/sms-online
 http://localhost/sms-online/install.php
 ```
 
-5. Configure the Supabase environment variables below, then complete setup and configure admin credentials.
+5. Create a MySQL database and configure its connection below, then complete setup and configure admin credentials.
 
-### Supabase configuration
+### MySQL configuration
 
-Configure these PHP environment variables:
+Create the database in MySQL (for example, in phpMyAdmin or with SQL):
 
-```text
-SUPABASE_URL=https://dquuuavjspnxpzmyowew.supabase.co
-SUPABASE_ANON_KEY=your-publishable-or-anon-key
+```sql
+CREATE DATABASE sms_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-For a manual deployment, create `includes/supabase_config.local.php`:
+Then configure these PHP environment variables:
+
+```text
+SMS_DB_HOST=127.0.0.1
+SMS_DB_PORT=3306
+SMS_DB_NAME=sms_online
+SMS_DB_USER=root
+SMS_DB_PASSWORD=
+```
+
+Alternatively, create the private, Git-ignored file `includes/database_config.local.php`:
 
 ```php
 <?php
 return [
-    'SUPABASE_URL' => 'https://dquuuavjspnxpzmyowew.supabase.co',
-    'SUPABASE_ANON_KEY' => 'your-publishable-or-anon-key',
+    'SMS_DB_HOST' => '127.0.0.1',
+    'SMS_DB_PORT' => '3306',
+    'SMS_DB_NAME' => 'sms_online',
+    'SMS_DB_USER' => 'root',
+    'SMS_DB_PASSWORD' => '',
 ];
 ```
 
-This private file is ignored by Git. For GitHub Actions, add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets. The deployment workflow creates and removes the local config automatically.
+The application creates its MySQL storage tables on first connection. For GitHub Actions deployment, add the same `SMS_DB_*` values as repository secrets; the workflow generates and removes the private configuration file.
+
+Existing records from a previous hosted deployment are not copied automatically. Download an application backup from that deployment before switching, then restore the ZIP after configuring MySQL.
 
 ### Optional server configuration
 
@@ -264,10 +278,10 @@ Do not commit private values. Create the school administrator account in the ins
 ## Security Notes
 
 - The app is intended for private institutional use.
-- Data is stored in Supabase Postgres and should be protected with appropriate RLS policies and backups.
+- Data is stored in MySQL and should be protected with appropriate database permissions and backups.
 - Backup and restore features support secure recovery workflows.
 - Role restrictions are built into the application for sensitive administrative functions.
-- Application data is stored in Supabase; deployment updates are managed by the web-hosting/deployment process.
+- Application data is stored in MySQL; deployment updates are managed by the web-hosting/deployment process.
 
 ## Developer and Ownership
 

@@ -50,7 +50,7 @@ if (stripos($authorization, 'Bearer ') !== 0) {
 }
 
 $token = trim(substr($authorization, 7));
-$stored = SupabaseCsvStorage::getAppConfig('mobile_api_tokens');
+$stored = MysqlCsvStorage::getAppConfig('mobile_api_tokens');
 $tokens = $stored ? json_decode($stored, true) : [];
 $tokens = is_array($tokens) ? $tokens : [];
 $tokenHash = hash('sha256', $token);

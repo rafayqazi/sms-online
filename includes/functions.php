@@ -188,7 +188,7 @@ function csrfInput() {
 }
 
 function performSilentBackup() {
-    require_once __DIR__ . '/SupabaseCsvStorage.php';
+    require_once __DIR__ . '/MysqlCsvStorage.php';
 
     $uploadsDir = __DIR__ . '/../uploads';
     $backupsDir = __DIR__ . '/../backups';
@@ -224,14 +224,14 @@ function performSilentBackup() {
     };
     
     $zip->addEmptyDir('data');
-    foreach (SupabaseCsvStorage::listDatasets() as $dataset) {
-        $contents = file_get_contents(SupabaseCsvStorage::path($dataset));
+    foreach (MysqlCsvStorage::listDatasets() as $dataset) {
+        $contents = file_get_contents(MysqlCsvStorage::path($dataset));
         if ($contents === false || !$zip->addFromString('data/' . $dataset, $contents)) {
             $zip->close();
             return false;
         }
     }
-    foreach (SupabaseCsvStorage::listAppConfigs() as $key => $contents) {
+    foreach (MysqlCsvStorage::listAppConfigs() as $key => $contents) {
         if (!$zip->addFromString('data/' . $key . '.json', $contents)) {
             $zip->close();
             return false;

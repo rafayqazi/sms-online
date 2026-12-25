@@ -93,7 +93,7 @@ try {
 
         if (preg_match('#^data/([a-zA-Z0-9_.-]+\\.csv)$#', $entryName, $matches)) {
             $contents = $zip->getFromIndex($index);
-            if ($contents === false || file_put_contents(SupabaseCsvStorage::path($matches[1]), $contents) === false) {
+            if ($contents === false || file_put_contents(MysqlCsvStorage::path($matches[1]), $contents) === false) {
                 throw new Exception('Could not restore database data set: ' . $matches[1]);
             }
             $restoredDatasets++;
@@ -103,8 +103,8 @@ try {
         if (preg_match('#^data/(subject_config|subject_max_marks)\\.json$#', $entryName, $matches)) {
             $contents = $zip->getFromIndex($index);
             if ($contents === false || !is_array(json_decode($contents, true)) ||
-                !SupabaseCsvStorage::setAppConfig($matches[1], $contents)) {
-                throw new Exception('Could not restore Supabase configuration: ' . $matches[1]);
+                !MysqlCsvStorage::setAppConfig($matches[1], $contents)) {
+                throw new Exception('Could not restore MySQL configuration: ' . $matches[1]);
             }
             continue;
         }
@@ -149,7 +149,7 @@ try {
     $zip->close();
 
     if ($restoredDatasets === 0) {
-        throw new Exception('The uploaded backup contains no Supabase data sets.');
+        throw new Exception('The uploaded backup contains no MySQL data sets.');
     }
 
     // Clean all output buffers
