@@ -48,7 +48,7 @@ if ($class) {
 
 <?php include '../includes/header.php'; ?>
 
-<div class="bg-gradient-to-r from-primary to-green-900 text-white p-6 rounded-lg shadow-lg mb-6 flex flex-col md:flex-row justify-between items-center gap-4">
+<div class="bg-gradient-to-r from-primary to-green-900 text-white p-4 sm:p-6 rounded-xl shadow-lg mb-4 sm:mb-6 flex flex-col md:flex-row justify-between items-center gap-3 sm:gap-4">
     <div class="text-center md:text-left">
         <h1 class="text-2xl md:text-3xl font-bold">Mark Attendance</h1>
         <p class="text-green-100 mt-1">Record daily student attendance</p>
@@ -58,7 +58,7 @@ if ($class) {
     </a>
 </div>
 
-<div class="bg-white shadow-lg rounded-lg p-6">
+<div class="bg-white shadow-lg rounded-xl p-3 sm:p-6">
     <?php if ($message): ?>
         <script>
             document.addEventListener('DOMContentLoaded', function() {
@@ -71,14 +71,14 @@ if ($class) {
 
     <form id="attendanceForm" action="" method="POST">
         <?php echo csrfInput(); ?>
-        <div class="flex flex-col md:flex-row flex-wrap gap-6 mb-8 items-end">
-            <div class="flex flex-col gap-2 min-w-[200px]">
-                <label class="text-sm font-medium text-gray-700">Date</label>
-                <input type="date" name="date" id="dateInput" value="<?php echo $date; ?>" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" required>
+        <div class="attendance-filters grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-5 sm:mb-8 sm:max-w-2xl sm:mx-auto">
+            <div class="flex flex-col gap-2 min-w-0">
+                <label class="text-sm font-semibold text-gray-700">Date</label>
+                <input type="date" name="date" id="dateInput" value="<?php echo $date; ?>" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
             </div>
-            <div class="flex flex-col gap-2 min-w-[200px]">
-                <label class="text-sm font-medium text-gray-700">Class</label>
-                <select name="class" id="classSelect" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" required>
+            <div class="flex flex-col gap-2 min-w-0">
+                <label class="text-sm font-semibold text-gray-700">Class</label>
+                <select name="class" id="classSelect" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-primary focus:border-primary" required>
                     <option value="">Select Class</option>
                     <?php
                     $classes = getAssignedClasses(); // Get classes based on user role
@@ -93,7 +93,7 @@ if ($class) {
 
         <div id="studentsContainer" class="hidden">
             <!-- Desktop Headers -->
-            <div class="hidden md:grid md:grid-cols-12 gap-4 bg-gray-50 border-b border-gray-200 px-6 py-3 text-xs uppercase tracking-wider text-gray-500 font-semibold rounded-t-lg">
+            <div class="hidden lg:grid lg:grid-cols-12 gap-4 bg-gray-50 border-b border-gray-200 px-6 py-3 text-xs uppercase tracking-wider text-gray-500 font-semibold rounded-t-lg">
                 <div class="col-span-1">GR No</div>
                 <div class="col-span-3">Name</div>
                 <div class="col-span-3">Father's Name</div>
@@ -101,12 +101,12 @@ if ($class) {
             </div>
 
             <!-- Student List Container -->
-            <div id="studentsList" class="space-y-4 md:space-y-0 md:bg-white md:border-x md:border-b md:border-gray-200 md:rounded-b-lg">
+            <div id="studentsList" class="space-y-3 lg:space-y-0 lg:bg-white lg:border-x lg:border-b lg:border-gray-200 lg:rounded-b-lg">
                 <!-- Items will be populated by JS -->
             </div>
 
             <div class="mt-8 flex justify-end">
-                <button type="submit" class="w-full md:w-auto bg-gradient-to-r from-primary to-green-800 text-white font-bold py-3 px-8 rounded-lg shadow-lg hover:from-green-800 hover:to-green-900 transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-3 text-lg">
+                <button type="submit" class="w-full lg:w-auto bg-gradient-to-r from-primary to-green-800 text-white font-bold py-3 px-8 rounded-xl shadow-lg hover:from-green-800 hover:to-green-900 transform hover:-translate-y-0.5 transition-all duration-300 flex items-center justify-center gap-3 text-lg">
                     <i class="fas fa-save"></i> Save Attendance Record
                 </button>
             </div>
@@ -162,7 +162,7 @@ if ($class) {
                         if (data.length > 0) {
                             data.forEach(student => {
                                 const row = document.createElement('div');
-                                row.className = 'bg-white p-4 rounded-lg shadow-sm border border-gray-100 md:shadow-none md:border-0 md:border-b md:border-gray-100 md:rounded-none md:grid md:grid-cols-12 md:gap-4 md:items-center hover:bg-gray-50 transition-colors';
+                                row.className = 'attendance-student-row bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100 lg:shadow-none lg:border-0 lg:border-b lg:border-gray-100 lg:rounded-none lg:grid lg:grid-cols-12 lg:gap-4 lg:items-center hover:bg-gray-50 transition-colors';
                                 
                                 // Status Logic for checked state
                                 const isPresent = student.status === 'P' || student.status === '';
@@ -171,56 +171,52 @@ if ($class) {
 
                                 row.innerHTML = `
                                     <!-- Mobile: Header Info -->
-                                    <div class="flex items-center justify-between mb-4 md:hidden border-b border-gray-100 pb-2">
-                                        <div class="flex items-center gap-3">
-                                            <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-sm">
+                                    <div class="attendance-mobile-info flex items-center gap-3 min-w-0 lg:hidden">
+                                        <div class="w-11 h-11 shrink-0 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-bold text-lg">
                                                 ${student.student_name.charAt(0).toUpperCase()}
-                                            </div>
-                                            <span class="font-bold text-gray-800">${student.student_name}</span>
                                         </div>
-                                        <span class="text-xs font-mono bg-gray-100 px-2 py-1 rounded text-gray-600">GR: ${student.gr_no}</span>
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-gray-900 capitalize leading-tight">${student.student_name}</div>
+                                            <div class="text-xs text-gray-500 capitalize mt-1 truncate">Father: ${student.father_name}</div>
+                                            <div class="text-xs font-semibold text-green-700 mt-1">GR No: ${student.gr_no}</div>
+                                        </div>
                                     </div>
 
-                                    <!-- Desktop Columns / Mobile Data -->
-                                    <div class="hidden md:block col-span-1 text-gray-600 font-mono text-sm">${student.gr_no}</div>
-                                    <div class="hidden md:block col-span-3 font-medium text-gray-900 capitalize flex items-center gap-2">
+                                    <!-- Desktop Columns -->
+                                    <div class="hidden lg:block col-span-1 text-gray-600 font-mono text-sm">${student.gr_no}</div>
+                                    <div class="hidden lg:flex col-span-3 font-medium text-gray-900 capitalize items-center gap-2">
                                         <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
                                             ${student.student_name.charAt(0).toUpperCase()}
                                         </div>
                                         ${student.student_name}
                                     </div>
-                                    <div class="hidden md:block col-span-3 text-gray-600 capitalize text-sm">${student.father_name}</div>
-                                    
-                                    <!-- Mobile: Father Name -->
-                                    <div class="md:hidden mb-4 text-sm text-gray-600">
-                                        <span class="text-gray-400 text-xs uppercase tracking-wide">Father:</span> ${student.father_name}
-                                    </div>
+                                    <div class="hidden lg:block col-span-3 text-gray-600 capitalize text-sm">${student.father_name}</div>
 
                                     <!-- Status Radios -->
-                                    <div class="col-span-5">
-                                        <div class="flex flex-row justify-between md:justify-center gap-2 md:gap-4 bg-gray-50 md:bg-transparent p-2 md:p-0 rounded-lg">
-                                            <label class="cursor-pointer flex-1 md:flex-none">
+                                    <div class="attendance-status-control col-span-5">
+                                        <div class="attendance-status-options flex flex-col gap-1.5 lg:flex-row lg:justify-center lg:gap-4">
+                                            <label class="attendance-status-option cursor-pointer w-full lg:w-auto">
                                                 <input type="radio" name="attendance[${student.id}]" value="P" ${isPresent ? 'checked' : ''} class="peer hidden">
-                                                <div class="text-center py-2 px-3 rounded-md text-sm font-medium transition-all duration-200
-                                                    text-gray-500 hover:bg-white
+                                                <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
+                                                    text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-green-100 peer-checked:text-green-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-green-200">
                                                     Present
                                                 </div>
                                             </label>
                                             
-                                            <label class="cursor-pointer flex-1 md:flex-none">
+                                            <label class="attendance-status-option cursor-pointer w-full lg:w-auto">
                                                 <input type="radio" name="attendance[${student.id}]" value="A" ${isAbsent ? 'checked' : ''} class="peer hidden">
-                                                <div class="text-center py-2 px-3 rounded-md text-sm font-medium transition-all duration-200
-                                                    text-gray-500 hover:bg-white
+                                                <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
+                                                    text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-red-100 peer-checked:text-red-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-red-200">
                                                     Absent
                                                 </div>
                                             </label>
                                             
-                                            <label class="cursor-pointer flex-1 md:flex-none">
+                                            <label class="attendance-status-option cursor-pointer w-full lg:w-auto">
                                                 <input type="radio" name="attendance[${student.id}]" value="L" ${isLeave ? 'checked' : ''} class="peer hidden">
-                                                <div class="text-center py-2 px-3 rounded-md text-sm font-medium transition-all duration-200
-                                                    text-gray-500 hover:bg-white
+                                                <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
+                                                    text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-yellow-100 peer-checked:text-yellow-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-yellow-200">
                                                     Leave
                                                 </div>
@@ -257,5 +253,43 @@ if ($class) {
         });
     </script>
 </div>
+
+<style>
+    @media (max-width: 1023px) {
+        #studentsList {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        #studentsList .attendance-student-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 6.5rem;
+            align-items: center;
+            gap: 0.5rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+        }
+
+        #studentsList .attendance-mobile-info {
+            grid-column: 1;
+            grid-row: 1;
+        }
+
+        #studentsList .attendance-status-control {
+            grid-column: 2;
+            grid-row: 1;
+            min-width: 0;
+        }
+    }
+
+    @media (max-width: 380px) {
+        #studentsList .attendance-student-row {
+            grid-template-columns: minmax(0, 1fr) 5.75rem;
+            gap: 0.35rem;
+        }
+    }
+</style>
 
 <?php include '../includes/footer.php'; ?>

@@ -91,7 +91,7 @@ usort($individualLogs, function($a, $b) { return strcmp($b['date'], $a['date']);
 <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 mb-8">
     <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm border border-gray-100">
         <h3 class="text-gray-500 text-xs font-bold uppercase tracking-wider mb-4">Date Range Filter</h3>
-        <form action="" method="GET" class="space-y-4">
+        <form action="" method="GET" class="space-y-4 text-center md:text-left">
             <?php if ($targetTeacherId): ?>
                 <input type="hidden" name="teacher_id" value="<?php echo $targetTeacherId; ?>">
             <?php endif; ?>

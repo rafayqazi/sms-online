@@ -54,7 +54,7 @@ if ($class) {
         </div>
     </div>
 
-    <form class="flex flex-col md:flex-row flex-wrap gap-4 mb-6 items-end print:hidden">
+    <form class="flex flex-col md:flex-row flex-wrap gap-4 mb-6 items-center md:items-end print:hidden">
         <div class="flex flex-col gap-2 w-full md:w-auto md:min-w-[200px]">
             <label class="text-sm font-medium text-gray-700">Date</label>
             <input type="date" id="dateInput" value="<?php echo $date; ?>" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500" required>
