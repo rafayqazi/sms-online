@@ -6,16 +6,24 @@ document.addEventListener('DOMContentLoaded', function () {
     const inputField = document.getElementById('chat-input');
     const messagesContainer = document.getElementById('chat-messages');
 
+    if (!chatBtn || !chatWindow || !closeBtn || !sendBtn || !inputField || !messagesContainer) {
+        return;
+    }
+
     // Toggle Chat
     chatBtn.addEventListener('click', () => {
-        chatWindow.classList.toggle('open');
-        if (chatWindow.classList.contains('open')) {
+        const isOpen = chatWindow.classList.toggle('open');
+        chatBtn.setAttribute('aria-expanded', String(isOpen));
+        chatWindow.setAttribute('aria-hidden', String(!isOpen));
+        if (isOpen && window.matchMedia('(min-width: 1024px)').matches) {
             inputField.focus();
         }
     });
 
     closeBtn.addEventListener('click', () => {
         chatWindow.classList.remove('open');
+        chatBtn.setAttribute('aria-expanded', 'false');
+        chatWindow.setAttribute('aria-hidden', 'true');
     });
 
     // Send Message

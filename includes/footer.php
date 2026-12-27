@@ -68,11 +68,11 @@
     </div>
 
     <!-- Chat Widget -->
-    <div id="chat-widget-btn" class="fixed bottom-5 right-5 w-14 h-14 bg-gradient-to-br from-green-700 to-green-800 text-white rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform z-50 text-2xl">
+    <button id="chat-widget-btn" type="button" aria-label="Open AI assistant" aria-controls="chat-widget-window" aria-expanded="false" class="fixed bottom-5 right-5 w-14 h-14 bg-gradient-to-br from-green-700 to-green-800 text-white rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform z-50 text-2xl">
         <i class="fas fa-robot"></i>
-    </div>
+    </button>
 
-    <div id="chat-widget-window" class="fixed bottom-24 right-5 w-[350px] h-[500px] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden z-50 transition-all duration-300 transform translate-y-5 opacity-0 pointer-events-none [&.open]:translate-y-0 [&.open]:opacity-100 [&.open]:pointer-events-auto">
+    <div id="chat-widget-window" role="dialog" aria-label="AI assistant" aria-hidden="true" class="fixed bottom-24 right-5 w-[350px] h-[500px] bg-white rounded-xl shadow-2xl flex flex-col overflow-hidden transition-all duration-300">
         <div class="bg-green-700 text-white p-4 flex items-center justify-between">
             <h3 class="m-0 text-base font-semibold flex items-center">
                 <i class="fas fa-robot mr-2"></i> 
@@ -244,7 +244,7 @@
                 showToast(initialFlashToast.type || 'success', initialFlashToast.message);
             }
 
-            document.querySelectorAll('[role="alert"], .border-l-4').forEach(function(alert) {
+            document.querySelectorAll('[role="alert"]').forEach(function(alert) {
                 if (alert.closest('[role="dialog"]')) return;
                 const classes = alert.className.toString();
                 const isError = /(?:bg|border|text)-(?:red|rose)-\d/.test(classes);

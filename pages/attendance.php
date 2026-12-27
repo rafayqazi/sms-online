@@ -92,12 +92,33 @@ if ($class) {
         </div>
 
         <div id="studentsContainer" class="hidden">
+            <!-- Bulk Attendance Controls -->
+            <div id="attendanceBulkControls" class="mb-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-xl border border-gray-200 bg-gray-50 px-3 py-3">
+                <label class="flex items-center gap-2 font-semibold text-gray-700 cursor-pointer">
+                    <input type="checkbox" id="selectAllStudents" class="w-5 h-5 rounded border-gray-300 text-primary focus:ring-primary">
+                    <span>Select All</span>
+                </label>
+                <div class="grid grid-cols-3 gap-2">
+                    <button type="button" data-bulk-status="P" class="attendance-bulk-button inline-flex items-center justify-center gap-1.5 rounded-lg bg-green-100 px-3 py-2 text-sm font-bold text-green-700 hover:bg-green-200 transition">
+                        <i class="fas fa-circle-check"></i><span>Present</span>
+                    </button>
+                    <button type="button" data-bulk-status="A" class="attendance-bulk-button inline-flex items-center justify-center gap-1.5 rounded-lg bg-red-100 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-200 transition">
+                        <i class="fas fa-user-slash"></i><span>Absent</span>
+                    </button>
+                    <button type="button" data-bulk-status="L" class="attendance-bulk-button inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-100 px-3 py-2 text-sm font-bold text-blue-700 hover:bg-blue-200 transition">
+                        <i class="fas fa-calendar-minus"></i><span>Leave</span>
+                    </button>
+                </div>
+            </div>
+
             <!-- Desktop Headers -->
             <div class="hidden lg:grid lg:grid-cols-12 gap-4 bg-gray-50 border-b border-gray-200 px-6 py-3 text-xs uppercase tracking-wider text-gray-500 font-semibold rounded-t-lg">
-                <div class="col-span-1">GR No</div>
-                <div class="col-span-3">Name</div>
-                <div class="col-span-3">Father's Name</div>
-                <div class="col-span-5 text-center">Status</div>
+                <div class="col-span-1"><input type="checkbox" class="desktop-select-all w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" aria-label="Select all students"></div>
+                <div class="col-span-2">GR / Student</div>
+                <div class="col-span-2">Father's Name</div>
+                <div class="col-span-2">B-Form</div>
+                <div class="col-span-1 text-center">Gender</div>
+                <div class="col-span-4 text-center">Status</div>
             </div>
 
             <!-- Student List Container -->
@@ -137,6 +158,47 @@ if ($class) {
             const noStudentsMessage = document.getElementById('noStudentsMessage');
             const loadingMessage = document.getElementById('loadingMessage');
 
+            function escapeHtml(value) {
+                return String(value ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
+
+            function syncSelectAll() {
+                const rowCheckboxes = [...document.querySelectorAll('.student-row-checkbox')];
+                const studentIds = [...new Set(rowCheckboxes.map(checkbox => checkbox.dataset.studentId))];
+                const checkedCount = studentIds.filter(studentId => {
+                    const checkbox = document.querySelector(`.student-row-checkbox[data-student-id="${studentId}"]:checked`);
+                    return Boolean(checkbox);
+                }).length;
+                const selectAll = document.getElementById('selectAllStudents');
+                const desktopSelectAll = document.querySelector('.desktop-select-all');
+
+                if (selectAll) {
+                    selectAll.checked = studentIds.length > 0 && checkedCount === studentIds.length;
+                    selectAll.indeterminate = checkedCount > 0 && checkedCount < studentIds.length;
+                }
+                if (desktopSelectAll) {
+                    desktopSelectAll.checked = studentIds.length > 0 && checkedCount === studentIds.length;
+                    desktopSelectAll.indeterminate = checkedCount > 0 && checkedCount < studentIds.length;
+                }
+            }
+
+            function setRowStatus(status) {
+                const selectedCheckboxes = [...document.querySelectorAll('.student-row-checkbox:checked')];
+                const targets = selectedCheckboxes.length
+                    ? selectedCheckboxes
+                    : [...document.querySelectorAll('.student-row-checkbox')];
+
+                targets.forEach(checkbox => {
+                    const radio = document.querySelector(`input[name="attendance[${checkbox.dataset.studentId}]"][value="${status}"]`);
+                    if (radio) radio.checked = true;
+                });
+            }
+
             function loadStudents() {
                 const className = classSelect.value;
                 const date = dateInput.value;
@@ -164,43 +226,72 @@ if ($class) {
                                 const row = document.createElement('div');
                                 row.className = 'attendance-student-row bg-white p-3 sm:p-4 rounded-xl shadow-sm border border-gray-100 lg:shadow-none lg:border-0 lg:border-b lg:border-gray-100 lg:rounded-none lg:grid lg:grid-cols-12 lg:gap-4 lg:items-center hover:bg-gray-50 transition-colors';
                                 
-                                // Status Logic for checked state
                                 const isPresent = student.status === 'P' || student.status === '';
                                 const isAbsent = student.status === 'A';
                                 const isLeave = student.status === 'L';
+                                const genderValue = String(student.gender || '').trim();
+                                const genderLabel = /female/i.test(genderValue) ? 'Girl' : (/male/i.test(genderValue) ? 'Boy' : (genderValue || '—'));
+                                const studentName = escapeHtml(student.student_name);
+                                const fatherName = escapeHtml(student.father_name || '—');
+                                const grNo = escapeHtml(student.gr_no || '—');
+                                const bFormNo = escapeHtml(student.b_form_no || '—');
+                                const initial = studentName.charAt(0).toUpperCase() || 'S';
+                                let profileImage = '';
+                                if (student.profile_image) {
+                                    const rawImage = String(student.profile_image).replace(/\\/g, '/');
+                                    profileImage = /^https?:\/\//i.test(rawImage)
+                                        ? rawImage
+                                        : (rawImage.startsWith('../') ? rawImage : `../${rawImage.replace(/^\.?\//, '')}`);
+                                }
+                                const photoHtml = profileImage
+                                    ? `<img src="${escapeHtml(profileImage)}" alt="" class="w-11 h-11 shrink-0 rounded-full object-cover object-top border-2 border-white shadow-sm">`
+                                    : `<div class="w-11 h-11 shrink-0 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-lg">${initial}</div>`;
+                                const desktopPhotoHtml = profileImage
+                                    ? `<img src="${escapeHtml(profileImage)}" alt="" class="w-8 h-8 rounded-full object-cover object-top border border-white shadow-sm">`
+                                    : `<div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">${initial}</div>`;
 
                                 row.innerHTML = `
                                     <!-- Mobile: Header Info -->
                                     <div class="attendance-mobile-info flex items-center gap-3 min-w-0 lg:hidden">
-                                        <div class="w-11 h-11 shrink-0 rounded-full bg-green-100 text-green-700 flex items-center justify-center font-bold text-lg">
-                                                ${student.student_name.charAt(0).toUpperCase()}
-                                        </div>
+                                        <input type="checkbox" class="student-row-checkbox w-5 h-5 shrink-0 rounded border-gray-300 text-primary focus:ring-primary" data-student-id="${escapeHtml(student.id)}" aria-label="Select ${studentName}">
+                                        ${photoHtml}
                                         <div class="min-w-0">
-                                            <div class="font-bold text-gray-900 capitalize leading-tight">${student.student_name}</div>
-                                            <div class="text-xs text-gray-500 capitalize mt-1 truncate">Father: ${student.father_name}</div>
-                                            <div class="text-xs font-semibold text-green-700 mt-1">GR No: ${student.gr_no}</div>
+                                            <div class="font-bold text-gray-900 capitalize leading-tight">${studentName}</div>
+                                            <div class="text-xs text-gray-500 capitalize mt-1 truncate">S/O: ${fatherName}</div>
+                                            <div class="mt-1 flex flex-wrap items-center gap-1 text-xs">
+                                                <span class="font-semibold text-green-700">GR: ${grNo}</span>
+                                                ${bFormNo !== '—' ? `<span class="text-gray-500">B-Form: ${bFormNo}</span>` : ''}
+                                                <span class="rounded-full ${genderLabel === 'Girl' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'} px-2 py-0.5 font-semibold">${escapeHtml(genderLabel)}</span>
+                                            </div>
                                         </div>
                                     </div>
 
                                     <!-- Desktop Columns -->
-                                    <div class="hidden lg:block col-span-1 text-gray-600 font-mono text-sm">${student.gr_no}</div>
-                                    <div class="hidden lg:flex col-span-3 font-medium text-gray-900 capitalize items-center gap-2">
-                                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center font-bold text-xs">
-                                            ${student.student_name.charAt(0).toUpperCase()}
-                                        </div>
-                                        ${student.student_name}
+                                    <div class="hidden lg:block col-span-1">
+                                        <input type="checkbox" class="student-row-checkbox w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary" data-student-id="${escapeHtml(student.id)}" aria-label="Select ${studentName}">
                                     </div>
-                                    <div class="hidden lg:block col-span-3 text-gray-600 capitalize text-sm">${student.father_name}</div>
+                                    <div class="hidden lg:flex col-span-2 font-medium text-gray-900 capitalize items-center gap-2 min-w-0">
+                                        ${desktopPhotoHtml}
+                                        <div class="min-w-0">
+                                            <div class="truncate">${studentName}</div>
+                                            <div class="text-xs text-green-700 font-mono">${grNo}</div>
+                                        </div>
+                                    </div>
+                                    <div class="hidden lg:block col-span-2 text-gray-600 capitalize text-sm truncate">${fatherName}</div>
+                                    <div class="hidden lg:block col-span-2 text-gray-600 font-mono text-sm">${bFormNo}</div>
+                                    <div class="hidden lg:flex col-span-1 justify-center">
+                                        <span class="rounded-full ${genderLabel === 'Girl' ? 'bg-pink-100 text-pink-700' : 'bg-blue-100 text-blue-700'} px-2 py-1 text-xs font-bold">${escapeHtml(genderLabel)}</span>
+                                    </div>
 
                                     <!-- Status Radios -->
-                                    <div class="attendance-status-control col-span-5">
-                                        <div class="attendance-status-options flex flex-col gap-1.5 lg:flex-row lg:justify-center lg:gap-4">
+                                    <div class="attendance-status-control col-span-4">
+                                        <div class="attendance-status-options flex flex-col gap-1.5 lg:flex-row lg:justify-end lg:gap-2">
                                             <label class="attendance-status-option cursor-pointer w-full lg:w-auto">
                                                 <input type="radio" name="attendance[${student.id}]" value="P" ${isPresent ? 'checked' : ''} class="peer hidden">
                                                 <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
                                                     text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-green-100 peer-checked:text-green-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-green-200">
-                                                    Present
+                                                    <i class="fas fa-circle-check mr-1"></i>Present
                                                 </div>
                                             </label>
                                             
@@ -209,7 +300,7 @@ if ($class) {
                                                 <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
                                                     text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-red-100 peer-checked:text-red-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-red-200">
-                                                    Absent
+                                                    <i class="fas fa-user-slash mr-1"></i>Absent
                                                 </div>
                                             </label>
                                             
@@ -218,13 +309,29 @@ if ($class) {
                                                 <div class="attendance-status-pill text-center py-2 px-2 lg:px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200
                                                     text-gray-500 bg-gray-100 hover:bg-white
                                                     peer-checked:bg-yellow-100 peer-checked:text-yellow-700 peer-checked:shadow-sm ring-1 ring-transparent peer-checked:ring-yellow-200">
-                                                    Leave
+                                                    <i class="fas fa-calendar-minus mr-1"></i>Leave
                                                 </div>
                                             </label>
                                         </div>
                                     </div>
                                 `;
                                 studentsList.appendChild(row);
+                            });
+                            const rowCheckboxes = () => [...document.querySelectorAll('.student-row-checkbox')];
+                            rowCheckboxes().forEach(checkbox => checkbox.addEventListener('change', syncSelectAll));
+
+                            document.getElementById('selectAllStudents').addEventListener('change', function() {
+                                rowCheckboxes().forEach(checkbox => { checkbox.checked = this.checked; });
+                                syncSelectAll();
+                            });
+                            document.querySelector('.desktop-select-all').addEventListener('change', function() {
+                                rowCheckboxes().forEach(checkbox => { checkbox.checked = this.checked; });
+                                syncSelectAll();
+                            });
+                            document.querySelectorAll('.attendance-bulk-button').forEach(button => {
+                                button.addEventListener('click', function() {
+                                    setRowStatus(this.dataset.bulkStatus);
+                                });
                             });
                             studentsContainer.classList.remove('hidden');
                         } else {

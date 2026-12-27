@@ -198,6 +198,25 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             background-clip: content-box;
         }
 
+        #chat-widget-btn,
+        #chat-widget-window {
+            z-index: 60;
+        }
+
+        #chat-widget-window {
+            visibility: hidden;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(1.25rem);
+        }
+
+        #chat-widget-window.open {
+            visibility: visible;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
         @media (max-width: 767px) {
             html, body {
                 max-width: 100%;

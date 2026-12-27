@@ -52,7 +52,7 @@ $stats = $bookDb->getStats();
 <?php include '../includes/header.php'; ?>
 
 <?php if ($message): ?>
-    <div class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-md">
+    <div role="alert" class="bg-green-100 border-l-4 border-green-500 text-green-700 p-4 mb-6 rounded-lg shadow-md">
         <div class="flex items-center">
             <i class="fas fa-check-circle mr-3 text-xl"></i>
             <p class="font-medium"><?php echo htmlspecialchars($message); ?></p>
@@ -61,7 +61,7 @@ $stats = $bookDb->getStats();
 <?php endif; ?>
 
 <?php if ($error): ?>
-    <div class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg shadow-md">
+    <div role="alert" class="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 mb-6 rounded-lg shadow-md">
         <div class="flex items-center">
             <i class="fas fa-exclamation-circle mr-3 text-xl"></i>
             <p class="font-medium"><?php echo htmlspecialchars($error); ?></p>

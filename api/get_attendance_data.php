@@ -39,6 +39,9 @@ foreach ($students as $student) {
         'gr_no' => $student['gr_no'],
         'student_name' => $student['student_name'],
         'father_name' => $student['father_name'],
+        'b_form_no' => isset($student['b_form_no']) ? $student['b_form_no'] : '',
+        'gender' => isset($student['gender']) ? $student['gender'] : '',
+        'profile_image' => isset($student['profile_image']) ? $student['profile_image'] : '',
         'status' => $status
     ];
 }
