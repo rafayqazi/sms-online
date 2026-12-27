@@ -63,15 +63,15 @@ $inventory = $db->getInventory($filters);
             <p class="text-gray-500 mt-1 ml-16">Manage school assets and stock.</p>
         </div>
         
-        <div class="flex gap-2">
-            <a href="inventory_form.php" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-md flex items-center gap-2">
-                <i class="fas fa-plus"></i> Add Item
+        <div class="grid grid-cols-3 gap-1.5 w-full md:flex md:w-auto md:gap-2">
+            <a href="inventory_form.php" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-2 md:px-6 rounded-lg transition-colors shadow-md flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm whitespace-nowrap">
+                <i class="fas fa-plus"></i><span>Add Item</span>
             </a>
-            <a href="categories.php" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-md flex items-center gap-2">
-                <i class="fas fa-tags"></i> Categories
+            <a href="categories.php" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 px-2 md:px-6 rounded-lg transition-colors shadow-md flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm whitespace-nowrap">
+                <i class="fas fa-tags"></i><span>Categories</span>
             </a>
-            <a href="dead_stock.php" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-md flex items-center gap-2">
-                <i class="fas fa-archive"></i> Dead Stock
+            <a href="dead_stock.php" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-2 md:px-6 rounded-lg transition-colors shadow-md flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm whitespace-nowrap">
+                <i class="fas fa-archive"></i><span>Dead Stock</span>
             </a>
         </div>
     </div>
@@ -104,8 +104,8 @@ $inventory = $db->getInventory($filters);
 
     <!-- Search & Filter -->
     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-col md:flex-row gap-4 items-center">
-        <form method="GET" class="flex gap-4 w-full md:w-auto">
-            <select name="category" onchange="this.form.submit()" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700">
+        <form method="GET" class="flex gap-4 w-full max-w-sm mx-auto md:w-auto md:max-w-none md:mx-0">
+            <select name="category" onchange="this.form.submit()" class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 text-gray-700">
                 <option value="">All Categories</option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?php echo $cat['id']; ?>" <?php echo (isset($_GET['category']) && $_GET['category'] == $cat['id']) ? 'selected' : ''; ?>>

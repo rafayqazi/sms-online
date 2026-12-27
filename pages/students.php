@@ -166,25 +166,25 @@ $classes = $db->getClassNames();
 </div>
 
 <!-- Charts Section -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 place-items-center">
+    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-venus-mars text-indigo-500"></i> Gender Distribution
         </h3>
         <div class="relative h-64">
             <canvas id="genderChart"></canvas>
         </div>
     </div>
-    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-green-500">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-green-500">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-users-class text-green-500"></i> Class Distribution
         </h3>
         <div class="relative h-64">
             <canvas id="classChart"></canvas>
         </div>
     </div>
-    <div class="bg-white p-6 rounded-lg shadow-lg border-t-4 border-yellow-500">
-        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-yellow-500">
+        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-quran text-yellow-500"></i> Religion Distribution
         </h3>
         <div class="relative h-64">
@@ -195,9 +195,9 @@ $classes = $db->getClassNames();
 
 <div class="bg-white rounded-lg shadow-lg p-6">
     <div class="mb-6">
-        <form id="filterForm" action="" method="GET" class="flex flex-col md:flex-row flex-wrap gap-4 items-end" onsubmit="return false;">
-            <div class="flex flex-col gap-1 min-w-[150px]">
-                <label class="text-sm font-medium text-gray-700">Class</label>
+        <form id="filterForm" action="" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end justify-items-center text-center" onsubmit="return false;">
+            <div class="flex flex-col gap-1 w-full max-w-xs lg:max-w-none">
+                <label class="text-sm font-medium text-gray-700 text-left">Class</label>
                 <select name="class" id="filter-class" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">All Classes</option>
                     <?php
@@ -209,8 +209,8 @@ $classes = $db->getClassNames();
                 </select>
             </div>
             
-            <div class="flex flex-col gap-1 min-w-[150px]">
-                <label class="text-sm font-medium text-gray-700">Gender</label>
+            <div class="flex flex-col gap-1 w-full max-w-xs lg:max-w-none">
+                <label class="text-sm font-medium text-gray-700 text-left">Gender</label>
                 <select name="gender" id="filter-gender" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">All Genders</option>
                     <option value="Male" <?php echo ($genderFilter == 'Male') ? 'selected' : ''; ?>>Male</option>
@@ -219,8 +219,8 @@ $classes = $db->getClassNames();
                 </select>
             </div>
 
-            <div class="flex flex-col gap-1 min-w-[150px]">
-                <label class="text-sm font-medium text-gray-700">Religion</label>
+            <div class="flex flex-col gap-1 w-full max-w-xs lg:max-w-none">
+                <label class="text-sm font-medium text-gray-700 text-left">Religion</label>
                 <select name="religion" id="filter-religion" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-indigo-500 focus:border-indigo-500 text-sm">
                     <option value="">All Religions</option>
                     <option value="Islam" <?php echo ($religionFilter == 'Islam') ? 'selected' : ''; ?>>Islam</option>
@@ -231,8 +231,8 @@ $classes = $db->getClassNames();
                 </select>
             </div>
 
-            <div class="flex flex-col gap-1 flex-grow">
-                <label class="text-sm font-medium text-gray-700">Search</label>
+            <div class="flex flex-col gap-1 w-full max-w-xs lg:max-w-none">
+                <label class="text-sm font-medium text-gray-700 text-left">Search</label>
                 <div class="relative">
                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                         <i class="fas fa-search text-gray-400"></i>

@@ -20,11 +20,19 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    closeBtn.addEventListener('click', () => {
+    closeBtn.addEventListener('click', closeChat);
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && chatWindow.classList.contains('open')) {
+            closeChat();
+        }
+    });
+
+    function closeChat() {
         chatWindow.classList.remove('open');
         chatBtn.setAttribute('aria-expanded', 'false');
         chatWindow.setAttribute('aria-hidden', 'true');
-    });
+    }
 
     // Send Message
     function sendMessage() {

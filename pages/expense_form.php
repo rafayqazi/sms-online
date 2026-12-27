@@ -149,8 +149,8 @@ include '../includes/header.php';
                     </div>
                 </div>
 
-                <div class="pt-6 border-t flex justify-end gap-3">
-                    <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-md flex items-center gap-2">
+                <div class="pt-6 border-t flex justify-center md:justify-end gap-3">
+                    <button type="submit" class="w-full max-w-xs md:w-auto md:max-w-none bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-8 rounded-lg transition-colors shadow-md flex items-center justify-center gap-2">
                         <i class="fas fa-save"></i> <?php echo $btnText; ?>
                     </button>
                 </div>

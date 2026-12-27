@@ -217,10 +217,60 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             transform: translateY(0);
         }
 
+        @media (max-width: 1023px) {
+            #chat-widget-btn,
+            #chat-widget-window {
+                z-index: 100 !important;
+            }
+
+            #chat-widget-btn {
+                touch-action: manipulation;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            #chat-widget-window {
+                left: 50%;
+                right: auto;
+                width: min(22rem, calc(100vw - 1.5rem));
+                max-height: calc(100dvh - 6.5rem);
+                transform: translate(-50%, 1.25rem);
+            }
+
+            #chat-widget-window.open {
+                transform: translate(-50%, 0);
+            }
+        }
+
         @media (max-width: 767px) {
             html, body {
                 max-width: 100%;
                 overflow-x: hidden;
+            }
+
+            .main-content .grid.grid-cols-1 {
+                justify-items: center;
+            }
+
+            .main-content .grid.grid-cols-1 > div {
+                width: 100%;
+                max-width: 32rem;
+            }
+
+            .main-content form[class*="flex-col"] {
+                width: 100%;
+                align-items: center;
+            }
+
+            .main-content form[class*="flex-col"] > div {
+                width: 100%;
+                max-width: 20rem;
+            }
+
+            .main-content form[class*="flex-col"] input,
+            .main-content form[class*="flex-col"] select,
+            .main-content form[class*="flex-col"] textarea {
+                width: 100%;
+                min-width: 0;
             }
 
             .app-container,
@@ -314,8 +364,14 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                 width: calc(100vw - 1.5rem);
                 max-width: 22rem;
                 height: min(31.25rem, calc(100dvh - 7rem));
-                right: 0.75rem;
+                left: 50%;
+                right: auto;
                 bottom: calc(5.75rem + env(safe-area-inset-bottom));
+                transform: translate(-50%, 1.25rem);
+            }
+
+            #chat-widget-window.open {
+                transform: translate(-50%, 0);
             }
 
             #app-toast-container {

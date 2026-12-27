@@ -68,7 +68,7 @@
     </div>
 
     <!-- Chat Widget -->
-    <button id="chat-widget-btn" type="button" aria-label="Open AI assistant" aria-controls="chat-widget-window" aria-expanded="false" class="fixed bottom-5 right-5 w-14 h-14 bg-gradient-to-br from-green-700 to-green-800 text-white rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 transition-transform z-50 text-2xl">
+    <button id="chat-widget-btn" type="button" aria-label="Open AI assistant" aria-controls="chat-widget-window" aria-expanded="false" class="fixed bottom-5 right-5 w-14 h-14 bg-gradient-to-br from-green-700 to-green-800 text-white rounded-full flex items-center justify-center cursor-pointer shadow-lg hover:scale-110 active:scale-95 transition-transform z-50 text-2xl">
         <i class="fas fa-robot"></i>
     </button>
 
@@ -83,7 +83,7 @@
                 echo htmlspecialchars($ai_school_name); 
                 ?> AI
             </h3>
-            <div id="chat-close" class="cursor-pointer opacity-80 hover:opacity-100"><i class="fas fa-times"></i></div>
+            <button id="chat-close" type="button" aria-label="Close AI assistant" class="w-8 h-8 flex items-center justify-center cursor-pointer opacity-80 hover:opacity-100"><i class="fas fa-times"></i></button>
         </div>
         <div id="chat-messages" class="flex-1 p-4 overflow-y-auto bg-gray-50 flex flex-col gap-3">
             <div class="max-w-[80%] p-3 rounded-xl text-sm leading-relaxed relative break-words self-start bg-white border border-gray-200 text-gray-800 rounded-bl-sm">

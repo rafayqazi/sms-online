@@ -127,8 +127,8 @@ include '../includes/header.php';
 
     <!-- Search & Filter -->
     <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6">
-        <form method="GET" class="flex flex-col md:flex-row gap-4 items-end">
-            <div class="w-full md:w-auto">
+        <form method="GET" class="flex flex-col md:flex-row gap-4 items-end justify-center md:justify-start">
+            <div class="w-full max-w-sm md:w-auto md:max-w-none">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Category</label>
                 <select name="category" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500 text-gray-700 w-full">
                     <option value="">All Categories</option>
@@ -139,15 +139,15 @@ include '../includes/header.php';
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="w-full md:w-auto">
+            <div class="w-full max-w-sm md:w-auto md:max-w-none">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">From Date</label>
                 <input type="date" name="date_from" value="<?php echo isset($_GET['date_from']) ? htmlspecialchars($_GET['date_from']) : ''; ?>"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                    class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500">
             </div>
-            <div class="w-full md:w-auto">
+            <div class="w-full max-w-sm md:w-auto md:max-w-none">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">To Date</label>
                 <input type="date" name="date_to" value="<?php echo isset($_GET['date_to']) ? htmlspecialchars($_GET['date_to']) : ''; ?>"
-                    class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500">
+                    class="w-full md:w-auto px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-red-500">
             </div>
             <div class="flex gap-2">
                 <button type="submit" class="bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-6 rounded-lg transition-colors shadow-sm">

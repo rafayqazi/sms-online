@@ -1,11 +1,13 @@
-$db = new Database();
-$settings = $db->getSchoolSettings();
-include '../includes/header.php'; 
+<?php
+require_once '../includes/auth_session.php';
+require_once '../includes/db.php';
+
+include '../includes/header.php';
 ?>
 
-<div class="max-w-6xl mx-auto px-4 py-8">
+<div class="w-full max-w-6xl mx-auto px-3 sm:px-4 py-5 sm:py-8">
     <!-- Page Header -->
-    <div class="bg-gradient-to-r from-indigo-700 to-indigo-900 text-white p-8 rounded-2xl shadow-xl mb-10 relative overflow-hidden">
+    <div class="bg-gradient-to-r from-indigo-700 to-indigo-900 text-white p-5 sm:p-8 rounded-2xl shadow-xl mb-6 sm:mb-10 relative overflow-hidden">
         <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6">
             <div class="text-center md:text-left">
                 <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight mb-2">Developer Bio</h1>
@@ -20,10 +22,9 @@ include '../includes/header.php';
         <div class="absolute -bottom-10 -left-10 w-40 h-40 bg-indigo-500/20 rounded-full blur-3xl"></div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 lg:gap-8">
         <!-- Sidebar: System Info & Warning -->
-        <div class="lg:col-span-1 space-y-6">
-            <div class="bg-white rounded-2xl shadow-lg border border-indigo-50 overflow-hidden">
+        <div class="order-2 lg:order-1 lg:col-span-1 space-y-5 lg:space-y-6 min-w-0">
             <!-- Skills Progress -->
             <div class="bg-indigo-900 rounded-2xl p-6 text-white shadow-lg shadow-indigo-200">
                 <h3 class="font-bold mb-4 flex items-center gap-2">
@@ -74,20 +75,20 @@ include '../includes/header.php';
         </div>
 
         <!-- Main Content -->
-        <div class="lg:col-span-2 space-y-8">
+        <div class="order-1 lg:order-2 lg:col-span-2 space-y-5 lg:space-y-8 min-w-0">
             <!-- About Me Card -->
-            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100">
-                <div class="flex flex-col md:flex-row items-center md:items-start gap-8">
+            <div class="bg-white rounded-2xl shadow-lg p-5 sm:p-8 border border-gray-100">
+                <div class="flex flex-col md:flex-row items-center md:items-start gap-5 md:gap-8">
                     <div class="relative">
-                        <div class="w-32 h-32 md:w-40 md:h-40 rounded-2xl bg-indigo-100 border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
+                        <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-indigo-100 border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
                               <img src="../assets/img/developer.jpg?v=<?php echo time(); ?>" alt="Abdul Rafay Qazi" class="w-full h-full object-cover object-top">
                         </div>
                         <div class="absolute -bottom-3 -right-3 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold border-4 border-white shadow-lg">
                             Designer
                         </div>
                     </div>
-                    <div class="flex-1 text-center md:text-left">
-                        <h2 class="text-3xl font-bold text-gray-900 mb-1">Abdul Rafay Qazi</h2>
+                    <div class="flex-1 min-w-0 text-center md:text-left">
+                        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Abdul Rafay Qazi</h2>
                         <p class="text-indigo-600 font-semibold text-lg mb-4 italic">Inspiring growth through hard work and innovation</p>
                         
                         <p class="text-gray-600 leading-relaxed mb-6">
@@ -149,7 +150,7 @@ include '../includes/header.php';
             </div>
 
             <!-- Skills Box -->
-            <div class="bg-white rounded-2xl shadow-lg p-8">
+            <div class="bg-white rounded-2xl shadow-lg p-5 sm:p-8">
                 <h3 class="text-lg font-bold text-gray-900 mb-6 flex items-center gap-2">
                     <i class="fas fa-code text-indigo-600"></i> Tech Stack
                 </h3>
