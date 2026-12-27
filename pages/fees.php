@@ -73,8 +73,8 @@ include '../includes/header.php';
     <?php endif; ?>
 
     <!-- Tabs Navigation -->
-    <div class="border-b border-gray-200 mb-8">
-        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+    <div class="border-b border-gray-200 mb-8 overflow-x-auto overflow-y-hidden touch-pan-x">
+        <nav class="-mb-px flex min-w-max space-x-8" aria-label="Tabs">
             <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn border-indigo-500 text-indigo-600 whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm">
                 Overview
             </button>
