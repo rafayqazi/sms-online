@@ -256,6 +256,15 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                 max-width: 32rem;
             }
 
+            .main-content .dashboard-card-grid {
+                justify-items: stretch;
+            }
+
+            .main-content .dashboard-card-grid > * {
+                width: 100%;
+                max-width: none;
+            }
+
             .main-content form[class*="flex-col"] {
                 width: 100%;
                 align-items: center;

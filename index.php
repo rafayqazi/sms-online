@@ -142,47 +142,47 @@ endif; ?>
 <!-- Quick Actions Section -->
 <div class="mb-8 overflow-x-auto pb-4 no-scrollbar -mx-4 px-4 md:mx-0 md:px-0">
     <div class="flex gap-4 min-w-max md:min-w-0 md:grid md:grid-cols-2 xl:grid-cols-5">
-        <button onclick="openAdmissionModal()" class="flex-1 bg-gradient-to-br from-indigo-500 to-indigo-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4 text-left">
+        <button onclick="openAdmissionModal()" class="h-28 w-48 shrink-0 md:h-auto md:w-auto md:flex-1 min-h-20 min-w-0 bg-gradient-to-br from-indigo-500 to-indigo-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4 text-left">
             <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-2xl">
                 <i class="fas fa-user-plus"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="font-bold">Admission</div>
                 <div class="text-xs text-indigo-100">New Student</div>
             </div>
         </button>
-        <a href="pages/attendance.php" class="flex-1 bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
+        <a href="pages/attendance.php" class="h-28 w-48 shrink-0 md:h-auto md:w-auto md:flex-1 min-h-20 min-w-0 bg-gradient-to-br from-emerald-500 to-emerald-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
             <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-2xl">
                 <i class="fas fa-check-double"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="font-bold">Attendance</div>
                 <div class="text-xs text-emerald-100">Mark Today</div>
             </div>
         </a>
-        <a href="pages/fees.php" class="flex-1 bg-gradient-to-br from-amber-500 to-amber-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
+        <a href="pages/fees.php" class="h-28 w-48 shrink-0 md:h-auto md:w-auto md:flex-1 min-h-20 min-w-0 bg-gradient-to-br from-amber-500 to-amber-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
             <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-2xl">
                 <i class="fas fa-money-bill-wave"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="font-bold">Fee Management</div>
                 <div class="text-xs text-amber-100">Collection &amp; dues</div>
             </div>
         </a>
-        <a href="pages/results.php" class="flex-1 bg-gradient-to-br from-sky-500 to-sky-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
+        <a href="pages/results.php" class="h-28 w-48 shrink-0 md:h-auto md:w-auto md:flex-1 min-h-20 min-w-0 bg-gradient-to-br from-sky-500 to-sky-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
             <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-2xl">
                 <i class="fas fa-file-invoice"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="font-bold">Exam Results</div>
                 <div class="text-xs text-sky-100">Enter marks</div>
             </div>
         </a>
-        <a href="pages/parents.php" class="flex-1 bg-gradient-to-br from-violet-500 to-violet-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
+        <a href="pages/parents.php" class="h-28 w-48 shrink-0 md:h-auto md:w-auto md:flex-1 min-h-20 min-w-0 bg-gradient-to-br from-violet-500 to-violet-600 p-4 rounded-xl text-white shadow-md hover:shadow-lg transition-all transform hover:-translate-y-1 flex items-center gap-4">
             <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center text-2xl">
                 <i class="fas fa-bullhorn"></i>
             </div>
-            <div>
+            <div class="min-w-0">
                 <div class="font-bold">Parent Notices</div>
                 <div class="text-xs text-violet-100">Send announcements</div>
             </div>
@@ -190,7 +190,7 @@ endif; ?>
     </div>
 </div>
 
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 mb-6">
+<div class="dashboard-card-grid grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-5 mb-6">
     <a href="pages/students.php" class="group bg-white dark:bg-gray-900 p-5 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 border-l-4 border-l-primary hover:shadow-md transition-shadow block">
         <div class="flex items-start justify-between">
             <div>
@@ -259,7 +259,7 @@ endif; ?>
             <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">Items that may need follow-up today</p>
         </div>
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-3">
+    <div class="dashboard-card-grid grid grid-cols-1 lg:grid-cols-3 gap-3">
         <?php if (!$attendanceStats['is_today']): ?>
             <a href="pages/attendance.php" class="flex items-center gap-3 p-4 rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900 hover:shadow-sm transition-shadow">
                 <span class="w-10 h-10 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center shrink-0"><i class="fas fa-calendar-times"></i></span>
