@@ -202,11 +202,11 @@ http://localhost/sms-online
 http://localhost/sms-online/install.php
 ```
 
-5. Create a MySQL database and configure its connection below, then complete setup and configure admin credentials.
+5. Configure the MySQL connection below, then complete setup and configure admin credentials. If the configured database does not exist, the application creates it when the MySQL user has `CREATE DATABASE` permission; otherwise, create it manually in phpMyAdmin first.
 
 ### MySQL configuration
 
-Create the database in MySQL (for example, in phpMyAdmin or with SQL):
+If you need to create the database manually (for example, when the MySQL user does not have `CREATE DATABASE` permission), use phpMyAdmin or run:
 
 ```sql
 CREATE DATABASE sms_online CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;

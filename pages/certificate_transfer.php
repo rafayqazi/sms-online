@@ -158,7 +158,7 @@ if ($search) {
 
     <!-- Bulk Print Section -->
     <div id="view-bulk" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
-        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none p-12 max-w-2xl mx-auto text-center border border-slate-100 dark:border-gray-700">
+        <div class="bg-white dark:bg-gray-800 rounded-3xl shadow-xl shadow-slate-200/50 dark:shadow-none p-4 sm:p-12 max-w-2xl mx-auto text-center border border-slate-100 dark:border-gray-700">
             <div class="w-24 h-24 bg-green-50 dark:bg-green-900/20 rounded-full flex items-center justify-center mx-auto mb-8 text-green-600 dark:text-green-400">
                 <i class="fas fa-layer-group text-4xl"></i>
             </div>
@@ -343,8 +343,8 @@ if ($search) {
 </script>
 
 <!-- TC Parameters Modal -->
-<div id="tcParamsModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 text-left">
-    <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden animate-[scaleIn_0.3s_ease-out]">
+<div id="tcParamsModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 text-left overflow-y-auto">
+    <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[scaleIn_0.3s_ease-out]">
         <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
             <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                 <i class="fas fa-file-invoice text-green-600"></i> Certificate Details
@@ -353,10 +353,10 @@ if ($search) {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <div class="p-8 space-y-6">
+        <div class="p-4 sm:p-8 space-y-6">
             <div>
                 <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">A) S.S.C II Examination Terms (Years)</label>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[9px] font-bold text-slate-500 mb-1 pl-1">August 20--</label>
                         <input type="text" id="ssc_aug" placeholder="e.g. 23" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-green-500 rounded-xl font-bold text-sm outline-none">
@@ -378,7 +378,7 @@ if ($search) {
 
             <div class="pt-4 border-t border-slate-50 dark:border-gray-800">
                 <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-4">C) H.S.C II Passing Details</label>
-                <div class="grid grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-[9px] font-bold text-slate-500 mb-1 pl-1">Annual Year</label>
                         <input type="text" id="hsc_year" placeholder="e.g. 2025" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-green-500 rounded-xl font-bold text-sm outline-none">

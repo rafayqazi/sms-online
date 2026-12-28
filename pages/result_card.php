@@ -38,22 +38,22 @@ if (!$student) {
         }
     </script>
 </head>
-<body class="bg-white text-black p-8 print:p-0">
+<body class="bg-white text-black p-3 sm:p-8 print:p-0">
     <div class="print:hidden text-center mb-8">
         <button onclick="window.print()" class="bg-indigo-600 text-white px-4 py-2 rounded shadow hover:bg-indigo-700 transition-colors">Print Result Card</button>
-        <a href="students.php" class="ml-4 text-indigo-600 hover:underline">Back to List</a>
+        <a href="students.php" class="inline-block mt-3 sm:mt-0 sm:ml-4 text-indigo-600 hover:underline">Back to List</a>
     </div>
 
-    <div class="max-w-4xl mx-auto border-2 border-black p-8 print:border-none print:p-0">
+    <div class="max-w-4xl mx-auto border-2 border-black p-4 sm:p-8 print:border-none print:p-0">
         <div class="text-center border-b-2 border-black pb-4 mb-8">
-            <h1 class="text-3xl font-bold uppercase"><?php 
+            <h1 class="text-2xl sm:text-3xl font-bold uppercase break-words"><?php
                 $settings = $db->getSchoolSettings();
                 echo htmlspecialchars($settings['school_name'] ?? 'School Name'); 
             ?></h1>
-            <h2 class="text-xl font-medium mt-2">Result Sheet of Terminal Examination 2024-25</h2>
+            <h2 class="text-base sm:text-xl font-medium mt-2">Result Sheet of Terminal Examination 2024-25</h2>
         </div>
 
-        <div class="grid grid-cols-2 gap-4 mb-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 print:grid-cols-2 gap-4 mb-8">
             <div class="flex gap-2">
                 <span class="font-bold min-w-[120px]">Name:</span>
                 <span><?php echo htmlspecialchars($student['name']); ?></span>
@@ -76,7 +76,8 @@ if (!$student) {
             </div>
         </div>
 
-        <table class="w-full border-collapse mb-8">
+        <div class="overflow-x-auto print:overflow-visible mb-8">
+        <table class="w-full min-w-[32rem] border-collapse">
             <thead>
                 <tr class="bg-gray-100">
                     <th class="border border-black p-3 text-center">Subject</th>
@@ -116,6 +117,7 @@ if (!$student) {
                 </tr>
             </tbody>
         </table>
+        </div>
 
         <div class="flex justify-between mt-16">
             <div class="text-center border-t border-black pt-2 w-48">Class Teacher</div>

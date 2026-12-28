@@ -1291,7 +1291,7 @@ function renderCollectionForm(student, feeData) {
                         <div class="absolute right-[-10px] top-[-10px] text-gray-800 opacity-20 text-7xl select-none group-hover:rotate-12 transition-transform">
                             <i class="fas fa-calculator"></i>
                         </div>
-                        <div class="relative z-10 grid grid-cols-3 gap-4 divide-x divide-slate-800">
+                        <div class="relative z-10 grid grid-cols-1 sm:grid-cols-3 gap-4 divide-x divide-slate-800">
                             <div class="pr-2">
                                 <p class="text-indigo-400 text-[9px] font-black uppercase tracking-[0.1em] mb-1">Total Dues</p>
                                 <p class="text-white text-xl font-black tracking-tight">

@@ -63,7 +63,7 @@ $inventory = $db->getInventory($filters);
             <p class="text-gray-500 mt-1 ml-16">Manage school assets and stock.</p>
         </div>
         
-        <div class="grid grid-cols-3 gap-1.5 w-full md:flex md:w-auto md:gap-2">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-1.5 w-full md:flex md:w-auto md:gap-2">
             <a href="inventory_form.php" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-2 md:px-6 rounded-lg transition-colors shadow-md flex items-center justify-center gap-1 md:gap-2 text-xs md:text-sm whitespace-nowrap">
                 <i class="fas fa-plus"></i><span>Add Item</span>
             </a>

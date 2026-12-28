@@ -144,9 +144,9 @@ if ($search) {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <div class="p-8 space-y-6">
+        <div class="p-4 sm:p-8 space-y-6">
             <input type="hidden" id="student_id">
-            <div class="grid grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 pl-1">GR Number</label>
                     <input type="text" id="gr_no" placeholder="G.R No" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-amber-500 rounded-xl font-bold text-sm outline-none">
@@ -179,7 +179,7 @@ if ($search) {
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 pl-1">Exam Year</label>
                     <input type="text" id="exam_year" placeholder="e.g. 2023" value="<?php echo date('Y'); ?>" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-amber-500 rounded-xl font-bold text-sm outline-none">
                 </div>
-                <div class="col-span-2">
+                <div class="sm:col-span-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 pl-1">Board Name</label>
                     <input type="text" id="board_name" value="Hyderabad Sindh" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-amber-500 rounded-xl font-bold text-sm outline-none">
                 </div>

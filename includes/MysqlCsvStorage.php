@@ -48,14 +48,36 @@ class MysqlCsvStorage {
         }
 
         $dsn = 'mysql:host=' . $host . ';port=' . $port . ';dbname=' . $database . ';charset=utf8mb4';
+        $pdoOptions = [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ];
         try {
-            self::$pdo = new PDO($dsn, $username, $password, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-            ]);
+            self::$pdo = new PDO($dsn, $username, $password, $pdoOptions);
         } catch (PDOException $exception) {
-            throw new RuntimeException('MySQL connection failed: ' . $exception->getMessage(), 0, $exception);
+            $mysqlErrorCode = isset($exception->errorInfo[1]) ? (int)$exception->errorInfo[1] : 0;
+            if ($mysqlErrorCode === 1049) {
+                try {
+                    $serverDsn = 'mysql:host=' . $host . ';port=' . $port . ';charset=utf8mb4';
+                    $serverPdo = new PDO($serverDsn, $username, $password, $pdoOptions);
+                    $serverPdo->exec(
+                        'CREATE DATABASE IF NOT EXISTS `' . $database . '`'
+                        . ' CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci'
+                    );
+                    self::$pdo = new PDO($dsn, $username, $password, $pdoOptions);
+                } catch (PDOException $creationException) {
+                    throw new RuntimeException(
+                        'MySQL database "' . $database . '" does not exist and could not be created. '
+                        . 'Create it in phpMyAdmin or grant CREATE DATABASE privilege to SMS_DB_USER. '
+                        . 'MySQL error: ' . $creationException->getMessage(),
+                        0,
+                        $creationException
+                    );
+                }
+            } else {
+                throw new RuntimeException('MySQL connection failed: ' . $exception->getMessage(), 0, $exception);
+            }
         }
 
         if (!self::$schemaInitialized) {

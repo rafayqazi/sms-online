@@ -83,7 +83,7 @@ $stats = $bookDb->getStats();
 
 <!-- Stats Cards -->
 <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-    <a href="#inventoryTable" class="block bg-white rounded-xl shadow-md p-6 border-l-4 border-teal-500 hover:shadow-lg transition-shadow cursor-pointer">
+    <a href="#inventoryTable" class="block w-full max-w-sm mx-auto bg-white rounded-xl shadow-md p-6 border-l-4 border-teal-500 hover:shadow-lg transition-shadow cursor-pointer">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm text-gray-500 font-medium uppercase">Total Books</p>
@@ -94,7 +94,7 @@ $stats = $bookDb->getStats();
             </div>
         </div>
     </a>
-    <a href="book_bank_report.php?type=issued" class="block bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500 hover:shadow-lg transition-shadow cursor-pointer">
+    <a href="book_bank_report.php?type=issued" class="block w-full max-w-sm mx-auto bg-white rounded-xl shadow-md p-6 border-l-4 border-orange-500 hover:shadow-lg transition-shadow cursor-pointer">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm text-gray-500 font-medium uppercase">Currently Issued</p>
@@ -105,7 +105,7 @@ $stats = $bookDb->getStats();
             </div>
         </div>
     </a>
-    <a href="#inventoryTable" class="block bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow cursor-pointer">
+    <a href="#inventoryTable" class="block w-full max-w-sm mx-auto bg-white rounded-xl shadow-md p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow cursor-pointer">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm text-gray-500 font-medium uppercase">In Stock</p>
@@ -116,7 +116,7 @@ $stats = $bookDb->getStats();
             </div>
         </div>
     </a>
-    <a href="book_bank_damaged.php" class="block bg-white rounded-xl shadow-md p-6 border-l-4 border-red-500 hover:shadow-lg transition-shadow cursor-pointer">
+    <a href="book_bank_damaged.php" class="block w-full max-w-sm mx-auto bg-white rounded-xl shadow-md p-6 border-l-4 border-red-500 hover:shadow-lg transition-shadow cursor-pointer">
         <div class="flex items-center justify-between">
             <div>
                 <p class="text-sm text-gray-500 font-medium uppercase">Damaged</p>
@@ -134,14 +134,14 @@ $stats = $bookDb->getStats();
     <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">Issue / Return Books</h2>
     
     <!-- Tab Navigation -->
-    <div class="flex border-b border-gray-200 mb-6">
-        <button onclick="switchTab('individual')" id="tab-individual" class="tab-btn px-6 py-3 font-semibold text-teal-600 border-b-2 border-teal-600">
+    <div class="flex overflow-x-auto border-b border-gray-200 mb-6">
+        <button onclick="switchTab('individual')" id="tab-individual" class="tab-btn shrink-0 px-3 md:px-6 py-3 font-semibold text-teal-600 border-b-2 border-teal-600 whitespace-nowrap">
             <i class="fas fa-user mr-2"></i>Individual Student
         </button>
-        <button onclick="switchTab('bulk')" id="tab-bulk" class="tab-btn px-6 py-3 font-semibold text-gray-500 hover:text-teal-600">
+        <button onclick="switchTab('bulk')" id="tab-bulk" class="tab-btn shrink-0 px-3 md:px-6 py-3 font-semibold text-gray-500 hover:text-teal-600 whitespace-nowrap">
             <i class="fas fa-users mr-2"></i>Bulk Issue
         </button>
-        <button onclick="switchTab('teacher')" id="tab-teacher" class="tab-btn px-6 py-3 font-semibold text-gray-500 hover:text-teal-600">
+        <button onclick="switchTab('teacher')" id="tab-teacher" class="tab-btn shrink-0 px-3 md:px-6 py-3 font-semibold text-gray-500 hover:text-teal-600 whitespace-nowrap">
             <i class="fas fa-chalkboard-teacher mr-2"></i>Teacher
         </button>
     </div>

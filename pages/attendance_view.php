@@ -164,7 +164,30 @@ if ($class) {
                 noDataMessage.classList.add('hidden');
 
                 fetch(`../api/get_attendance_report.php?class=${encodeURIComponent(className)}&date=${encodeURIComponent(date)}`)
-                    .then(response => response.json())
+                    .then(async response => {
+                        if (response.redirected && response.url.includes('/login.php')) {
+                            throw new Error('Your session has expired. Please sign in again.');
+                        }
+
+                        let data;
+                        try {
+                            data = await response.json();
+                        } catch (error) {
+                            throw new Error(`The report server returned an invalid response (HTTP ${response.status}).`);
+                        }
+
+                        if (!response.ok) {
+                            throw new Error(data.error || `The report request failed (HTTP ${response.status}).`);
+                        }
+                        if (data.error) {
+                            throw new Error(data.error);
+                        }
+                        if (!Array.isArray(data.students) || !data.stats) {
+                            throw new Error('The report server returned incomplete data.');
+                        }
+
+                        return data;
+                    })
                     .then(data => {
                         loadingMessage.classList.add('hidden');
 
@@ -203,7 +226,7 @@ if ($class) {
                     .catch(error => {
                         console.error('Error:', error);
                         loadingMessage.classList.add('hidden');
-                        showModal('error', 'Error', 'Failed to load report. Please try again.');
+                        showModal('error', 'Error', error.message || 'Failed to load report. Please try again.');
                     });
             }
 

@@ -133,8 +133,8 @@ if ($search) {
 </div>
 
 <!-- Character Certificate Parameters Modal -->
-<div id="characterParamsModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 text-left">
-    <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-xl w-full overflow-hidden animate-[scaleIn_0.3s_ease-out]">
+<div id="characterParamsModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 text-left overflow-y-auto">
+    <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto animate-[scaleIn_0.3s_ease-out]">
         <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
             <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                 <i class="fas fa-user-check text-purple-600"></i> Certificate Details
@@ -143,10 +143,10 @@ if ($search) {
                 <i class="fas fa-times text-xl"></i>
             </button>
         </div>
-        <div class="p-8 space-y-6">
+        <div class="p-4 sm:p-8 space-y-6">
             <input type="hidden" id="student_id">
-            <div class="grid grid-cols-2 gap-4">
-                <div class="col-span-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="sm:col-span-2">
                     <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1 pl-1">Caste</label>
                     <input type="text" id="caste" placeholder="e.g. SINDHI" class="w-full px-4 py-3 bg-slate-50 dark:bg-gray-800 border-2 border-transparent focus:border-purple-500 rounded-xl font-bold text-sm outline-none">
                 </div>

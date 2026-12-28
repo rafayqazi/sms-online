@@ -94,7 +94,7 @@ if (isEditor()) {
 require_once '../includes/header.php';
 ?>
 
-<div class="flex flex-col md:flex-row h-[calc(100vh-4rem)] gap-4">
+<div class="flex flex-col md:flex-row h-[calc(100dvh-10.5rem)] md:h-[calc(100vh-4rem)] gap-4">
     <!-- Conversations List (Admin Only) -->
     <?php if (isAdmin() || isSuperAdmin()): ?>
     <div class="w-full md:w-80 bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden flex flex-col <?php echo $currentTeacherId ? 'hidden md:flex' : 'flex'; ?>">

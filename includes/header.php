@@ -248,12 +248,14 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             }
 
             .main-content .grid.grid-cols-1 {
-                justify-items: center;
+                justify-items: stretch;
             }
 
             .main-content .grid.grid-cols-1 > div {
                 width: 100%;
                 max-width: 32rem;
+                margin-left: auto;
+                margin-right: auto;
             }
 
             .main-content .dashboard-card-grid {
