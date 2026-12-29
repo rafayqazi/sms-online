@@ -43,38 +43,38 @@ if (empty($students)) {
     foreach ($students as $student) {
         ?>
         <tr class="hover:bg-gray-50 transition-colors">
-            <td class="p-4">
+            <td class="px-2 py-3 lg:px-3" data-label="Select">
                 <input type="checkbox" name="student_ids[]" value="<?php echo htmlspecialchars($student['id']); ?>" class="student-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
             </td>
-            <td class="p-4 text-gray-500 font-medium"><?php echo $serial++; ?></td>
-            <td class="p-4 text-gray-700 font-medium"><?php echo htmlspecialchars($student['gr_no']); ?></td>
-            <td class="p-4 text-gray-800 font-semibold capitalize">
-                <div class="flex items-center gap-3">
+            <td class="px-2 py-3 lg:px-3 text-gray-500 font-medium text-sm" data-label="S#"><?php echo $serial++; ?></td>
+            <td class="px-2 py-3 lg:px-3 text-gray-700 font-medium text-sm" data-label="GR No"><?php echo htmlspecialchars($student['gr_no']); ?></td>
+            <td class="px-2 py-3 lg:px-3 text-gray-800 font-semibold capitalize text-sm" data-label="Student Name">
+                <div class="flex items-center gap-2 min-w-0">
                     <?php if (!empty($student['profile_image'])): ?>
-                        <img src="<?php echo htmlspecialchars($student['profile_image']); ?>" alt="Profile" class="w-8 h-8 rounded-full object-cover">
+                        <img src="<?php echo htmlspecialchars($student['profile_image']); ?>" alt="Profile" class="w-8 h-8 shrink-0 rounded-full object-cover">
                     <?php else: ?>
-                        <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                        <div class="w-8 h-8 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
                             <?php echo strtoupper(substr($student['student_name'], 0, 1)); ?>
                         </div>
                     <?php endif; ?>
-                    <?php echo htmlspecialchars($student['student_name']); ?>
+                    <span class="min-w-0 break-words"><?php echo htmlspecialchars($student['student_name']); ?></span>
                 </div>
             </td>
-            <td class="p-4 text-gray-600 capitalize"><?php echo htmlspecialchars($student['father_name']); ?></td>
-            <td class="p-4">
-                <span class="px-2 py-1 rounded-full text-xs font-medium <?php echo $student['gender'] == 'Male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'; ?>">
+            <td class="px-2 py-3 lg:px-3 text-gray-600 capitalize text-sm" data-label="Father Name"><?php echo htmlspecialchars($student['father_name']); ?></td>
+            <td class="px-2 py-3 lg:px-3 whitespace-nowrap" data-label="Gender">
+                <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium inline-block whitespace-nowrap <?php echo $student['gender'] == 'Male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'; ?>">
                     <?php echo htmlspecialchars($student['gender']); ?>
                 </span>
             </td>
-            <td class="p-4">
-                <div class="flex items-center gap-2">
-                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+            <td class="px-2 py-3 lg:px-3" data-label="Class">
+                <div class="flex flex-wrap items-center gap-1">
+                    <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700 whitespace-nowrap">
                         <?php echo htmlspecialchars($student['current_class']); ?>
                     </span>
                 </div>
             </td>
-            <td class="p-4 text-gray-500 text-sm"><?php echo htmlspecialchars($student['admission_date']); ?></td>
-            <td class="p-4">
+            <td class="px-2 py-3 lg:px-3 text-gray-500 text-xs sm:text-sm whitespace-nowrap" data-label="Admission Date"><?php echo htmlspecialchars($student['admission_date']); ?></td>
+            <td class="px-2 py-3 lg:px-3" data-label="Actions">
                 <div class="flex items-center gap-3">
                     <a href="student_profile.php?id=<?php echo $student['id']; ?>" class="text-blue-500 hover:text-blue-700 transition-colors" title="View Profile">
                         <i class="fas fa-eye"></i>

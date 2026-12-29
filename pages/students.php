@@ -169,34 +169,34 @@ $classes = $db->getClassNames();
 </div>
 
 <!-- Charts Section -->
-<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8 place-items-center">
-    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8 place-items-center min-w-0">
+    <div class="w-full min-w-0 overflow-hidden max-w-lg lg:max-w-none bg-white p-4 sm:p-6 rounded-lg shadow-lg border-t-4 border-indigo-500">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-venus-mars text-indigo-500"></i> Gender Distribution
         </h3>
-        <div class="relative h-64">
+        <div class="relative h-64 w-full min-w-0">
             <canvas id="genderChart"></canvas>
         </div>
     </div>
-    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-green-500">
+    <div class="w-full min-w-0 overflow-hidden max-w-lg lg:max-w-none bg-white p-4 sm:p-6 rounded-lg shadow-lg border-t-4 border-green-500">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-users-class text-green-500"></i> Class Distribution
         </h3>
-        <div class="relative h-64">
+        <div class="relative h-64 w-full min-w-0">
             <canvas id="classChart"></canvas>
         </div>
     </div>
-    <div class="w-full max-w-lg lg:max-w-none bg-white p-6 rounded-lg shadow-lg border-t-4 border-yellow-500">
+    <div class="w-full min-w-0 overflow-hidden max-w-lg lg:max-w-none bg-white p-4 sm:p-6 rounded-lg shadow-lg border-t-4 border-yellow-500">
         <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center justify-center gap-2 text-center">
             <i class="fas fa-quran text-yellow-500"></i> Religion Distribution
         </h3>
-        <div class="relative h-64">
+        <div class="relative h-64 w-full min-w-0">
             <canvas id="religionChart"></canvas>
         </div>
     </div>
 </div>
 
-<div class="bg-white rounded-lg shadow-lg p-6">
+<div class="bg-white rounded-lg shadow-lg p-3 sm:p-6 w-full min-w-0 overflow-hidden">
     <div class="mb-6">
         <form id="filterForm" action="" method="GET" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end justify-items-center text-center" onsubmit="return false;">
             <div class="flex flex-col gap-1 w-full max-w-xs lg:max-w-none">
@@ -250,9 +250,9 @@ $classes = $db->getClassNames();
     </div>
 
     <!-- Bulk Actions -->
-    <div class="flex flex-col md:flex-row justify-between items-center mb-4 gap-4">
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <select id="bulkActionSelect" class="border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white shadow-sm">
+    <div class="flex flex-col md:flex-row justify-between items-stretch md:items-center mb-4 gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3 w-full md:w-auto min-w-0">
+            <select id="bulkActionSelect" class="flex-1 sm:flex-initial min-w-0 border border-gray-300 rounded-md px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white shadow-sm">
                 <option value="">Bulk Actions</option>
                 <option value="delete">Delete Selected</option>
                 <option value="mark_alumni">Mark as Alumni</option>
@@ -261,36 +261,142 @@ $classes = $db->getClassNames();
                 <option value="unmark_repeater">Unmark as Repeater</option>
                 <option value="generate_ids">Generate ID Cards</option>
             </select>
-            <button id="applyBulkAction" class="bg-primary text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-300 text-sm font-semibold shadow-sm flex items-center gap-2">
+            <button id="applyBulkAction" class="shrink-0 bg-primary text-white px-4 py-2 rounded-md hover:bg-green-700 transition duration-300 text-sm font-semibold shadow-sm flex items-center justify-center gap-2">
                 <i class="fas fa-check-circle"></i> Apply
             </button>
         </div>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
+    <style>
+        .students-table-wrap {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+        .students-table {
+            width: 100%;
+            max-width: 100%;
+            table-layout: auto;
+        }
+        .students-table th,
+        .students-table td {
+            font-size: 0.8125rem;
+        }
+        .students-table td[data-label="Student Name"],
+        .students-table td[data-label="Father Name"] {
+            overflow-wrap: break-word;
+            word-break: normal;
+        }
+        .students-table .status-pill {
+            white-space: nowrap;
+            word-break: keep-all;
+            font-size: 11px;
+            line-height: 1.2;
+        }
+        @media (max-width: 767px) {
+            .students-table-wrap .students-table,
+            .students-table-wrap .students-table tbody {
+                display: block;
+                width: 100%;
+                overflow-x: hidden !important;
+            }
+            .students-table-wrap .students-table thead {
+                display: none;
+            }
+            .students-table-wrap .students-table tbody tr {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 0.4rem 0.75rem;
+                width: 100%;
+                padding: 0.9rem;
+                margin-bottom: 0.75rem;
+                border: 1px solid #e5e7eb;
+                border-radius: 0.85rem;
+                background: #ffffff;
+                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            }
+            .dark .students-table-wrap .students-table tbody tr {
+                border-color: #1f2937;
+                background: #111827;
+            }
+            .students-table-wrap .students-table tbody tr td {
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.15rem;
+                padding: 0.15rem 0 !important;
+                border: 0 !important;
+                min-width: 0;
+                font-size: 0.85rem;
+            }
+            .students-table-wrap .students-table tbody tr td[colspan] {
+                grid-column: 1 / -1;
+                align-items: center;
+                text-align: center;
+                padding: 1.5rem 0.5rem !important;
+            }
+            .students-table-wrap .students-table tbody tr td::before {
+                content: attr(data-label);
+                font-size: 0.65rem;
+                font-weight: 700;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: #9ca3af;
+            }
+            .students-table-wrap .students-table tbody tr td:first-child {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 0.4rem !important;
+                margin-bottom: 0.15rem;
+                border-bottom: 1px solid #f3f4f6 !important;
+            }
+            .students-table-wrap .students-table tbody tr td:first-child::before {
+                content: "Select";
+            }
+            .students-table-wrap .students-table tbody tr td:nth-child(4) {
+                grid-column: 1 / -1;
+            }
+            .students-table-wrap .students-table tbody tr td:last-child {
+                grid-column: 1 / -1;
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+                padding-top: 0.5rem !important;
+                margin-top: 0.25rem;
+                border-top: 1px solid #f3f4f6 !important;
+            }
+            .dark .students-table-wrap .students-table tbody tr td:first-child,
+            .dark .students-table-wrap .students-table tbody tr td:last-child {
+                border-color: #1f2937 !important;
+            }
+        }
+    </style>
+
+    <div class="students-table-wrap">
+        <table class="students-table w-full text-left border-collapse">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500 font-semibold">
-                    <th class="p-4 w-10">
+                    <th class="px-2 py-3 lg:px-3 w-9">
                         <input type="checkbox" id="selectAll" class="rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                     </th>
-                    <th class="p-4 text-gray-500 font-semibold">S#</th>
-                    <th id="sort-gr" class="p-4 cursor-pointer hover:bg-gray-100 transition-colors select-none group">
-                        <div class="flex items-center gap-2">
+                    <th class="px-2 py-3 lg:px-3 text-gray-500 font-semibold w-10">S#</th>
+                    <th id="sort-gr" class="px-2 py-3 lg:px-3 cursor-pointer hover:bg-gray-100 transition-colors select-none group whitespace-nowrap">
+                        <div class="flex items-center gap-1.5">
                             GR No <i class="fas fa-sort text-gray-400 group-hover:text-gray-600" id="sort-icon"></i>
                         </div>
                     </th>
-                    <th class="p-4">Student Name</th>
-                    <th class="p-4">Father Name</th>
-                    <th class="p-4">Gender</th>
-                    <th class="p-4">Class</th>
-                    <th class="p-4">Admission Date</th>
-                    <th class="p-4">Actions</th>
+                    <th class="px-2 py-3 lg:px-3">Student Name</th>
+                    <th class="px-2 py-3 lg:px-3">Father Name</th>
+                    <th class="px-2 py-3 lg:px-3">Gender</th>
+                    <th class="px-2 py-3 lg:px-3">Class</th>
+                    <th class="px-2 py-3 lg:px-3">Admission Date</th>
+                    <th class="px-2 py-3 lg:px-3">Actions</th>
                 </tr>
             </thead>
             <tbody id="students-table-body" class="divide-y divide-gray-100">
                 <?php if (empty($students)): ?>
-                    <tr>
                     <tr>
                         <td colspan="9" class="p-8 text-center text-gray-500">
                             <div class="flex flex-col items-center gap-2">
@@ -305,50 +411,50 @@ $classes = $db->getClassNames();
                     foreach ($students as $student): 
                     ?>
                     <tr class="hover:bg-gray-50 transition-colors cursor-pointer" data-student-id="<?php echo htmlspecialchars($student['id']); ?>">
-                        <td class="p-4">
+                        <td class="px-2 py-3 lg:px-3" data-label="Select">
                             <input type="checkbox" name="student_ids[]" value="<?php echo htmlspecialchars($student['id']); ?>" class="student-checkbox rounded border-gray-300 text-indigo-600 focus:ring-indigo-500 h-4 w-4">
                         </td>
-                        <td class="p-4 text-gray-500 font-medium"><?php echo $serial++; ?></td>
-                        <td class="p-4 text-gray-700 font-medium"><?php echo htmlspecialchars($student['gr_no']); ?></td>
-                        <td class="p-4 text-gray-800 font-semibold capitalize">
-                            <div class="flex items-center gap-3">
+                        <td class="px-2 py-3 lg:px-3 text-gray-500 font-medium text-sm" data-label="S#"><?php echo $serial++; ?></td>
+                        <td class="px-2 py-3 lg:px-3 text-gray-700 font-medium text-sm" data-label="GR No"><?php echo htmlspecialchars($student['gr_no']); ?></td>
+                        <td class="px-2 py-3 lg:px-3 text-gray-800 font-semibold capitalize text-sm" data-label="Student Name">
+                            <div class="flex items-center gap-2 min-w-0">
                                 <?php if (!empty($student['profile_image'])): ?>
                                     <img src="<?php echo htmlspecialchars($student['profile_image']); ?>" 
                                                  alt="" 
-                                                 class="h-8 w-8 rounded-full border-2 border-white shadow-sm object-cover object-top">
+                                                 class="h-8 w-8 shrink-0 rounded-full border-2 border-white shadow-sm object-cover object-top">
                                 <?php else: ?>
-                                    <div class="w-8 h-8 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
+                                    <div class="w-8 h-8 shrink-0 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-xs font-bold">
                                         <?php echo strtoupper(substr($student['student_name'], 0, 1)); ?>
                                     </div>
                                 <?php endif; ?>
-                                <?php echo htmlspecialchars($student['student_name']); ?>
+                                <span class="min-w-0 break-words"><?php echo htmlspecialchars($student['student_name']); ?></span>
                             </div>
                         </td>
-                        <td class="p-4 text-gray-600 capitalize"><?php echo htmlspecialchars($student['father_name']); ?></td>
-                        <td class="p-4">
-                            <span class="px-2 py-1 rounded-full text-xs font-medium <?php echo $student['gender'] == 'Male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'; ?>">
+                        <td class="px-2 py-3 lg:px-3 text-gray-600 capitalize text-sm" data-label="Father Name"><?php echo htmlspecialchars($student['father_name']); ?></td>
+                        <td class="px-2 py-3 lg:px-3 whitespace-nowrap" data-label="Gender">
+                            <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium inline-block whitespace-nowrap <?php echo $student['gender'] == 'Male' ? 'bg-blue-100 text-blue-700' : 'bg-pink-100 text-pink-700'; ?>">
                                 <?php echo htmlspecialchars($student['gender']); ?>
                             </span>
                         </td>
-                        <td class="p-4">
-                            <div class="flex items-center gap-2">
-                                <span class="px-2 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
+                        <td class="px-2 py-3 lg:px-3" data-label="Class">
+                            <div class="flex flex-wrap items-center gap-1">
+                                <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium bg-gray-100 text-gray-700 whitespace-nowrap">
                                     <?php echo htmlspecialchars($student['current_class']); ?>
                                 </span>
                                 <?php if (isset($student['is_repeater']) && $student['is_repeater'] == '1'): ?>
-                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-red-100 text-red-700" title="Repeater">
-                                        <i class="fas fa-redo text-xs"></i> Repeater
+                                    <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-100 text-red-700 whitespace-nowrap" title="Repeater">
+                                        <i class="fas fa-redo text-[10px]"></i> Repeater
                                     </span>
                                 <?php endif; ?>
                                 <?php if (isset($student['student_status']) && $student['student_status'] == 'Alumni'): ?>
-                                    <span class="px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-700" title="Alumni">
-                                        <i class="fas fa-graduation-cap text-xs"></i> Alumni
+                                    <span class="status-pill px-2 py-0.5 rounded-full text-[11px] font-medium bg-green-100 text-green-700 whitespace-nowrap" title="Alumni">
+                                        <i class="fas fa-graduation-cap text-[10px]"></i> Alumni
                                     </span>
                                 <?php endif; ?>
                             </div>
                         </td>
-                        <td class="p-4 text-gray-500 text-sm"><?php echo htmlspecialchars($student['admission_date']); ?></td>
-                        <td class="p-4">
+                        <td class="px-2 py-3 lg:px-3 text-gray-500 text-xs sm:text-sm whitespace-nowrap" data-label="Admission Date"><?php echo htmlspecialchars($student['admission_date']); ?></td>
+                        <td class="px-2 py-3 lg:px-3" data-label="Actions">
                             <div class="flex items-center gap-3">
                                 <a href="student_profile.php?id=<?php echo $student['id']; ?>" class="text-blue-500 hover:text-blue-700 transition-colors" title="View Profile">
                                     <i class="fas fa-eye"></i>
@@ -601,6 +707,7 @@ $classes = $db->getClassNames();
 <script>
     const API_BASE_URL = '../api/';
 </script>
-<script src="../assets/js/main.js?v=<?php echo time(); ?>"></script>
+<?php $mainJsVer = file_exists(__DIR__ . '/../assets/js/main.js') ? filemtime(__DIR__ . '/../assets/js/main.js') : '1'; ?>
+<script src="../assets/js/main.js?v=<?php echo $mainJsVer; ?>"></script>
 
 <?php include '../includes/footer.php'; ?>

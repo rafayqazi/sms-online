@@ -512,11 +512,13 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
         <aside class="sidebar group w-64 bg-white dark:bg-gray-900 border-r border-gray-200 dark:border-gray-800 flex flex-col fixed h-full overflow-y-auto transition-all duration-300 z-50 md:translate-x-0 -translate-x-full [&.collapsed]:w-16" id="sidebar">
             <div class="brand min-h-[5rem] p-4 group-[.collapsed]:justify-center group-[.collapsed]:cursor-pointer border-b border-gray-200 dark:border-gray-800 flex items-center gap-3 bg-gray-50/50 dark:bg-gray-900/50">
                 <?php 
-                $logoUrl = (!empty($headerSettings['school_logo']) && file_exists($base_path . $headerSettings['school_logo'])) 
-                           ? $base_path . $headerSettings['school_logo'] 
-                            : $base_path . 'assets/branding/logo.png'; 
+                $logoRelPath = (!empty($headerSettings['school_logo']) && file_exists($base_path . $headerSettings['school_logo']))
+                               ? $headerSettings['school_logo']
+                               : 'assets/branding/logo.png';
+                $logoUrl = $base_path . $logoRelPath;
+                $logoVer = file_exists($logoUrl) ? filemtime($logoUrl) : '1';
                 ?>
-                <img src="<?php echo $logoUrl; ?>?v=<?php echo time(); ?>" alt="Logo" class="w-10 h-10 object-contain drop-shadow-sm transition-transform group-hover:scale-105 flex-shrink-0">
+                <img src="<?php echo $logoUrl; ?>?v=<?php echo $logoVer; ?>" alt="Logo" class="w-10 h-10 object-contain drop-shadow-sm transition-transform group-hover:scale-105 flex-shrink-0">
                 <div class="flex flex-col group-[.collapsed]:hidden">
                     <span class="text-sm font-black text-gray-800 dark:text-gray-100 uppercase tracking-tight leading-tight" title="<?php echo htmlspecialchars($headerSettings['school_name']); ?>">
                         <?php echo htmlspecialchars($headerSettings['school_name']); ?>
@@ -806,7 +808,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
         <!-- Mobile Overlay -->
         <div id="sidebar-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden md:hidden"></div>
 
-        <main class="main-content flex-1 <?php echo isset($_SESSION['user']) ? 'md:ml-64' : 'md:ml-0'; ?> transition-all duration-300 dark:bg-gray-950">
+        <main class="main-content flex-1 min-w-0 max-w-full overflow-x-hidden <?php echo isset($_SESSION['user']) ? 'md:ml-64' : 'md:ml-0'; ?> transition-all duration-300 dark:bg-gray-950">
             <!-- Top Navigation Bar -->
             <header class="bg-white dark:bg-gray-900 shadow-sm border-b border-gray-200 dark:border-gray-800 px-4 py-4 mb-6 md:px-8 md:mb-8 flex justify-between items-center sticky top-0 z-30">
                 <div class="flex items-center gap-3 md:gap-4">
@@ -862,7 +864,8 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                             </div>
                             <div class="w-8 h-8 md:w-10 md:h-10 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center font-black border-2 border-white dark:border-gray-800 shadow-sm transition-all group-hover:scale-110 group-hover:border-indigo-200 overflow-hidden shrink-0">
                                 <?php if (!empty($userProfileImage)): ?>
-                                    <img src="<?php echo htmlspecialchars($userProfileImage); ?>?v=<?php echo time(); ?>" alt="Profile" class="w-full h-full object-cover">
+                                    <?php $profileImgVer = file_exists($userProfileImage) ? filemtime($userProfileImage) : '1'; ?>
+                                    <img src="<?php echo htmlspecialchars($userProfileImage); ?>?v=<?php echo $profileImgVer; ?>" alt="Profile" class="w-full h-full object-cover">
                                 <?php else: ?>
                                     <i class="fas fa-user text-lg md:text-xl"></i>
                                 <?php endif; ?>

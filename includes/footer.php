@@ -108,7 +108,18 @@
         </div>
     </div>
 
-    <script src="<?php echo $base_path; ?>assets/js/chat.js?v=<?php echo time(); ?>"></script>
+    <?php
+    $chatJsFile = __DIR__ . '/../assets/js/chat.js';
+    $chatJsVer = file_exists($chatJsFile) ? filemtime($chatJsFile) : '1';
+    ?>
+    <script src="<?php echo $base_path; ?>assets/js/chat.js?v=<?php echo $chatJsVer; ?>"></script>
+    <?php if (isset($_SESSION['user']) && !isParent()): ?>
+    <?php
+    $preloaderJsFile = __DIR__ . '/../assets/js/preloader.js';
+    $preloaderJsVer = file_exists($preloaderJsFile) ? filemtime($preloaderJsFile) : '1';
+    ?>
+    <script src="<?php echo $base_path; ?>assets/js/preloader.js?v=<?php echo $preloaderJsVer; ?>" defer></script>
+    <?php endif; ?>
     <!-- Global Confirmation Modal -->
     <div id="confirmationModal" class="fixed inset-0 z-[200] hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
         <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">

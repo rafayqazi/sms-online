@@ -153,14 +153,16 @@ require_once '../includes/header.php';
             <?php endif; ?>
 
             <div class="flex flex-col items-center mb-8">
-                <div class="w-28 h-28 rounded-full border-2 border-gray-200 dark:border-gray-700 overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                    <img id="profile_preview" src="../assets/default_avatar.png" alt="Student photo preview" class="w-full h-full object-cover">
+                <div class="relative group">
+                    <div class="w-32 h-32 rounded-full border-4 border-white shadow-lg overflow-hidden bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                        <img id="profile_preview" src="../assets/default_avatar.png" alt="Student photo preview" class="w-full h-full object-cover">
+                    </div>
+                    <label for="profile_image" class="absolute bottom-0 right-0 bg-indigo-600 text-white p-2 rounded-full shadow-md cursor-pointer hover:bg-indigo-700 transition-colors" title="Upload Photo">
+                        <i class="fas fa-camera" aria-hidden="true"></i>
+                        <input type="file" id="profile_image" name="profile_image" accept="image/*" class="sr-only">
+                    </label>
                 </div>
-                <label for="profile_image" class="mt-3 bg-green-700 hover:bg-green-800 text-white px-5 py-2.5 rounded-lg font-semibold cursor-pointer transition flex items-center gap-2">
-                    <i class="fas fa-camera"></i> Capture / Upload Image
-                    <input type="file" id="profile_image" name="profile_image" accept="image/*" capture="user" class="sr-only">
-                </label>
-                <p class="text-xs text-gray-500 mt-2">Optional · Maximum size 2MB</p>
+                <p class="text-sm font-semibold text-gray-600 dark:text-gray-300 mt-2">Upload Student Photo</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -227,9 +229,13 @@ require_once '../includes/header.php';
 </div>
 
 <script>
+    let profilePreviewUrl = null;
+
     document.getElementById('profile_image').addEventListener('change', function () {
         if (!this.files || !this.files[0]) return;
-        document.getElementById('profile_preview').src = URL.createObjectURL(this.files[0]);
+        if (profilePreviewUrl) URL.revokeObjectURL(profilePreviewUrl);
+        profilePreviewUrl = URL.createObjectURL(this.files[0]);
+        document.getElementById('profile_preview').src = profilePreviewUrl;
     });
 </script>
 
