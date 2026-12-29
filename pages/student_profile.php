@@ -243,7 +243,8 @@ if (!$student) {
         <!-- Header -->
         <div class="flex justify-between items-start mb-12">
             <div class="flex items-center gap-6">
-                <img src="../GBPS_LOGO.png?v=<?php echo time(); ?>" alt="Logo" class="w-28 h-28 object-contain">
+                <?php $gbpsLogoVer = file_exists(__DIR__ . '/../GBPS_LOGO.png') ? filemtime(__DIR__ . '/../GBPS_LOGO.png') : '1'; ?>
+                <img src="../GBPS_LOGO.png?v=<?php echo $gbpsLogoVer; ?>" alt="Logo" class="w-28 h-28 object-contain">
                 <div>
                     <h1 class="text-3xl font-extrabold uppercase tracking-wide text-black leading-tight"><?php echo htmlspecialchars($settings['school_name']); ?></h1>
                     <p class="text-lg mt-1 text-gray-800 font-medium whitespace-nowrap"><?php echo htmlspecialchars($settings['address_tagline']); ?></p>

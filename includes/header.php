@@ -93,12 +93,12 @@ if (isset($_SESSION['user'])) {
 ?>
 <?php
 // Security headers
-header('X-Frame-Options: DENY');
+header('X-Frame-Options: SAMEORIGIN');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header("Permissions-Policy: geolocation=(), microphone=(), camera=()");
 // Content-Security-Policy (relaxed for CDN resources)
-header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'none';");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdn.tailwindcss.com https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com https://cdn.tailwindcss.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com; img-src 'self' data: blob:; connect-src 'self'; frame-ancestors 'self';");
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -498,13 +498,45 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
     <!-- Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script>
+        // Capture initial URL before history.pushState mutates window.location.href
+        window.__SMS_INITIAL_BASE_URL__ = window.__SMS_INITIAL_BASE_URL__ || window.location.href;
         // Immediate theme check to prevent flashing
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
             document.documentElement.classList.remove('dark');
         }
+        // Instant Keep-Alive Embed Mode detection (prevents duplicate chrome flash)
+        if (window.self !== window.top || window.location.search.indexOf('sms_embed=1') !== -1) {
+            document.documentElement.classList.add('sms-embed-mode');
+        }
     </script>
+    <style>
+        /* Seamless embedded view inside the Zero-Loading Keep-Alive Shell */
+        html.sms-embed-mode #sidebar,
+        html.sms-embed-mode #sidebar-overlay,
+        html.sms-embed-mode .main-content > header,
+        html.sms-embed-mode .mobile-bottom-nav,
+        html.sms-embed-mode #chat-widget-btn,
+        html.sms-embed-mode #chat-widget-window,
+        html.sms-embed-mode footer,
+        html.sms-embed-mode #welcome-overlay {
+            display: none !important;
+        }
+        html.sms-embed-mode .main-content {
+            margin-left: 0 !important;
+            padding-bottom: 1rem !important;
+            min-height: 100vh !important;
+        }
+        html.sms-embed-mode body {
+            overflow-x: hidden;
+        }
+        @media (max-width: 767px) {
+            html.sms-embed-mode .main-content {
+                padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)) !important;
+            }
+        }
+    </style>
 </head>
 <body class="dark:bg-gray-950 transition-colors duration-300">
     <div class="app-container flex min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -925,7 +957,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
             </header>
             
             <!-- Page Content Wrapper -->
-            <div class="px-4 py-4 md:px-8 md:py-6">
+            <div id="app-page-content" class="px-4 py-4 md:px-8 md:py-6">
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -956,7 +988,12 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                     } else {
                         matches.forEach((feature, index) => {
                             const link = document.createElement('a');
-                            link.href = feature.url;
+                            try {
+                                const resolved = new URL(feature.url, window.__SMS_INITIAL_BASE_URL__ || window.location.href);
+                                link.href = resolved.pathname + resolved.search + resolved.hash;
+                            } catch (_) {
+                                link.href = feature.url;
+                            }
                             link.id = `feature-search-option-${index}`;
                             link.setAttribute('role', 'option');
                             link.setAttribute('aria-selected', 'false');
@@ -1015,7 +1052,12 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-i
                         const destination = options[activeResultIndex >= 0 ? activeResultIndex : 0];
                         if (destination) {
                             event.preventDefault();
-                            window.location.href = destination.href;
+                            closeFeatureResults();
+                            if (window.SMSPreloader && typeof window.SMSPreloader.navigate === 'function') {
+                                window.SMSPreloader.navigate(destination.href);
+                            } else {
+                                window.location.href = destination.href;
+                            }
                         }
                     } else if (event.key === 'Escape') {
                         closeFeatureResults();

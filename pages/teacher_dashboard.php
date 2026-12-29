@@ -113,7 +113,8 @@ foreach ($teacherSalaries as $sal) {
         if (!empty($cleanedImgPath) && file_exists('../' . $cleanedImgPath)): 
         ?>
             <div class="w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white/20 shadow-xl overflow-hidden shrink-0 bg-white/10">
-                <img src="../<?php echo htmlspecialchars($cleanedImgPath); ?>?v=<?= time(); ?>" alt="Profile" class="w-full h-full object-cover">
+                <?php $teacherImgVer = file_exists('../' . $cleanedImgPath) ? filemtime('../' . $cleanedImgPath) : '1'; ?>
+                <img src="../<?php echo htmlspecialchars($cleanedImgPath); ?>?v=<?= $teacherImgVer; ?>" alt="Profile" class="w-full h-full object-cover">
             </div>
         <?php else: ?>
             <div class="w-24 h-24 md:w-28 md:h-28 rounded-full border-4 border-white/20 shadow-xl bg-white/10 flex items-center justify-center shrink-0">

@@ -4,6 +4,7 @@ class MysqlCsvStorage {
     private static $schemaInitialized = false;
     private static $datasetCache = [];
     private static $datasetExistsCache = [];
+    private static $allDatasetsLoaded = false;
     private static $appConfigCache = [];
     private static $datasetListCache = null;
     private static $appConfigListCache = null;
@@ -80,23 +81,59 @@ class MysqlCsvStorage {
             }
         }
 
-        if (!self::$schemaInitialized) {
-            self::$pdo->exec(
-                'CREATE TABLE IF NOT EXISTS sms_data_sets (
-                    dataset_name VARCHAR(191) NOT NULL PRIMARY KEY,
-                    contents LONGTEXT NOT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
-            );
-            self::$pdo->exec(
-                'CREATE TABLE IF NOT EXISTS sms_app_config (
-                    config_key VARCHAR(191) NOT NULL PRIMARY KEY,
-                    config_value LONGTEXT NOT NULL
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
-            );
-            self::$schemaInitialized = true;
-        }
-
         return self::$pdo;
+    }
+
+    public static function ensureSchema() {
+        if (self::$schemaInitialized) {
+            return;
+        }
+        $pdo = self::connection();
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS sms_data_sets (
+                dataset_name VARCHAR(191) NOT NULL PRIMARY KEY,
+                contents LONGTEXT NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        $pdo->exec(
+            'CREATE TABLE IF NOT EXISTS sms_app_config (
+                config_key VARCHAR(191) NOT NULL PRIMARY KEY,
+                config_value LONGTEXT NOT NULL
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+        );
+        self::$schemaInitialized = true;
+    }
+
+    /**
+     * Batch-loads all datasets in a single SQL query into per-request memory cache.
+     * Turns 15-25 sequential SELECT round-trips per page load into just 1.
+     */
+    public static function preloadAllDatasets() {
+        if (self::$allDatasetsLoaded) {
+            return;
+        }
+        $pdo = self::connection();
+        try {
+            $rows = $pdo->query('SELECT dataset_name, contents FROM sms_data_sets')->fetchAll();
+        } catch (PDOException $e) {
+            $code = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0;
+            if ($code === 1146 || $e->getCode() === '42S02') {
+                self::ensureSchema();
+                $rows = $pdo->query('SELECT dataset_name, contents FROM sms_data_sets')->fetchAll();
+            } else {
+                throw $e;
+            }
+        }
+        $names = [];
+        foreach ($rows as $row) {
+            $name = (string)$row['dataset_name'];
+            self::$datasetCache[$name] = (string)$row['contents'];
+            self::$datasetExistsCache[$name] = true;
+            $names[] = $name;
+        }
+        sort($names, SORT_STRING);
+        self::$datasetListCache = $names;
+        self::$allDatasetsLoaded = true;
     }
 
     public static function path($datasetName) {
@@ -134,11 +171,13 @@ class MysqlCsvStorage {
         if (array_key_exists($datasetName, self::$datasetExistsCache)) {
             return self::$datasetExistsCache[$datasetName];
         }
-        $statement = self::connection()->prepare(
-            'SELECT 1 FROM sms_data_sets WHERE dataset_name = :dataset_name LIMIT 1'
-        );
-        $statement->execute(['dataset_name' => $datasetName]);
-        self::$datasetExistsCache[$datasetName] = (bool)$statement->fetchColumn();
+        if (!self::$allDatasetsLoaded) {
+            self::preloadAllDatasets();
+        }
+        if (!array_key_exists($datasetName, self::$datasetExistsCache)) {
+            self::$datasetExistsCache[$datasetName] = false;
+            self::$datasetCache[$datasetName] = false;
+        }
         return self::$datasetExistsCache[$datasetName];
     }
 
@@ -244,23 +283,33 @@ class MysqlCsvStorage {
         if (array_key_exists($datasetName, self::$datasetCache)) {
             return self::$datasetCache[$datasetName];
         }
-        $statement = self::connection()->prepare(
-            'SELECT contents FROM sms_data_sets WHERE dataset_name = :dataset_name LIMIT 1'
-        );
-        $statement->execute(['dataset_name' => $datasetName]);
-        $contents = $statement->fetchColumn();
-        self::$datasetCache[$datasetName] = $contents === false ? false : (string)$contents;
-        self::$datasetExistsCache[$datasetName] = $contents !== false;
+        if (!self::$allDatasetsLoaded) {
+            self::preloadAllDatasets();
+        }
+        if (!array_key_exists($datasetName, self::$datasetCache)) {
+            self::$datasetCache[$datasetName] = false;
+            self::$datasetExistsCache[$datasetName] = false;
+        }
         return self::$datasetCache[$datasetName];
     }
 
     public static function writeDataset($datasetName, $contents) {
-        $statement = self::connection()->prepare(
-            'INSERT INTO sms_data_sets (dataset_name, contents)
-             VALUES (:dataset_name, :contents)
-             ON DUPLICATE KEY UPDATE contents = VALUES(contents)'
-        );
-        $statement->execute(['dataset_name' => $datasetName, 'contents' => $contents]);
+        $sql = 'INSERT INTO sms_data_sets (dataset_name, contents)
+                VALUES (:dataset_name, :contents)
+                ON DUPLICATE KEY UPDATE contents = VALUES(contents)';
+        try {
+            $statement = self::connection()->prepare($sql);
+            $statement->execute(['dataset_name' => $datasetName, 'contents' => $contents]);
+        } catch (PDOException $e) {
+            $code = isset($e->errorInfo[1]) ? (int)$e->errorInfo[1] : 0;
+            if ($code === 1146 || $e->getCode() === '42S02') {
+                self::ensureSchema();
+                $statement = self::connection()->prepare($sql);
+                $statement->execute(['dataset_name' => $datasetName, 'contents' => $contents]);
+            } else {
+                throw $e;
+            }
+        }
         self::$datasetCache[$datasetName] = $contents;
         self::$datasetExistsCache[$datasetName] = true;
         self::$datasetListCache = null;

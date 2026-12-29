@@ -62,5 +62,14 @@ if (!isset($_SESSION['assigned_classes'])) {
     $_SESSION['assigned_classes'] = [];
 }
 
+// Release PHP session lock on read-only background preload requests
+// so parallel preloads never block real user navigation clicks.
+$isPreloadRequest = (
+    (isset($_SERVER['HTTP_X_SMS_PRELOAD']) && $_SERVER['HTTP_X_SMS_PRELOAD'] === '1') ||
+    (isset($_GET['sms_embed']) && $_GET['sms_embed'] === '1' && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET')
+);
+if ($isPreloadRequest) {
+    session_write_close();
+}
 
 ?>

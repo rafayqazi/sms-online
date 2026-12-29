@@ -81,7 +81,8 @@ include '../includes/header.php';
                 <div class="flex flex-col md:flex-row items-center md:items-start gap-5 md:gap-8">
                     <div class="relative">
                         <div class="w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-indigo-100 border-4 border-white shadow-xl overflow-hidden flex items-center justify-center">
-                              <img src="../assets/img/developer.jpg?v=<?php echo time(); ?>" alt="Abdul Rafay Qazi" class="w-full h-full object-cover object-top">
+                              <?php $devImgVer = file_exists(__DIR__ . '/../assets/img/developer.jpg') ? filemtime(__DIR__ . '/../assets/img/developer.jpg') : '1'; ?>
+                              <img src="../assets/img/developer.jpg?v=<?php echo $devImgVer; ?>" alt="Abdul Rafay Qazi" class="w-full h-full object-cover object-top">
                         </div>
                         <div class="absolute -bottom-3 -right-3 bg-blue-500 text-white px-3 py-1 rounded-full text-xs font-bold border-4 border-white shadow-lg">
                             Designer

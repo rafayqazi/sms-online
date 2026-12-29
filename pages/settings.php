@@ -241,7 +241,8 @@ $settings = $db->getSchoolSettings();
                                                    ? '../' . $settings['school_logo'] 
                                                    : '../assets/img/logo.jpg'; 
                                         ?>
-                                        <img id="logo_preview" src="<?php echo $logoUrl; ?>?v=<?php echo time(); ?>" alt="Current Logo" class="max-w-full max-h-full object-contain">
+                                        <?php $logoPreviewVer = file_exists($logoUrl) ? filemtime($logoUrl) : '1'; ?>
+                                        <img id="logo_preview" src="<?php echo $logoUrl; ?>?v=<?php echo $logoPreviewVer; ?>" alt="Current Logo" class="max-w-full max-h-full object-contain">
                                     </div>
                                     <div class="flex-1">
                                         <input type="file" name="school_logo" id="school_logo_input" accept="image/png, image/jpeg" onchange="previewLogo(this)"
@@ -300,7 +301,8 @@ $settings = $db->getSchoolSettings();
                                                 <div class="flex items-center gap-3">
                                                     <div class="w-10 h-10 rounded-full bg-teal-100 dark:bg-teal-900 flex items-center justify-center overflow-hidden border border-gray-200 dark:border-gray-700">
                                                         <?php if (!empty($user['profile_image'])): ?>
-                                                            <img src="../<?php echo $user['profile_image']; ?>?v=<?php echo time(); ?>" alt="Avatar" class="w-full h-full object-cover">
+                                                            <?php $userAvatarVer = file_exists('../' . $user['profile_image']) ? filemtime('../' . $user['profile_image']) : '1'; ?>
+                                                            <img src="../<?php echo $user['profile_image']; ?>?v=<?php echo $userAvatarVer; ?>" alt="Avatar" class="w-full h-full object-cover">
                                                         <?php else: ?>
                                                             <i class="fas fa-user text-teal-600 dark:text-teal-400"></i>
                                                         <?php endif; ?>
