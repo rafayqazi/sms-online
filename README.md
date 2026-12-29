@@ -10,7 +10,7 @@ The Private School Management System is a modern web-based ERP for school operat
 
 This system covers the complete school lifecycle:
 
-- Student admission and records
+- Student admission and records, including quick, single, and bulk admission workflows
 - Fee collection and financial reporting
 - Attendance tracking
 - Examinations and results

@@ -24,7 +24,7 @@
                         'label' => 'Students',
                         'icon' => 'fa-graduation-cap',
                         'url' => $base_path . 'pages/students.php',
-                        'pages' => ['students.php', 'student_form.php', 'student_profile.php', 'promote_students.php', 'alumni.php']
+                        'pages' => ['students.php', 'student_form.php', 'quick_admission.php', 'student_profile.php', 'promote_students.php', 'alumni.php']
                     ];
                 }
                 $attendancePage = $isTeacherMenu
@@ -312,7 +312,7 @@
 
     <!-- Admission Selection Modal -->
     <div id="admissionModal" class="fixed inset-0 bg-gray-900/60 backdrop-blur-sm hidden items-center justify-center z-[100] p-4 text-left">
-        <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden animate-[scaleIn_0.3s_ease-out]">
+        <div class="bg-white dark:bg-gray-900 rounded-3xl shadow-2xl max-w-3xl w-full overflow-hidden animate-[scaleIn_0.3s_ease-out]">
             <div class="p-6 border-b border-gray-100 dark:border-gray-800 flex justify-between items-center">
                 <h3 class="text-xl font-bold text-gray-800 dark:text-gray-100 flex items-center gap-2">
                     <i class="fas fa-user-plus text-indigo-500"></i> Select Admission Type
@@ -321,7 +321,16 @@
                     <i class="fas fa-times text-xl"></i>
                 </button>
             </div>
-            <div class="p-8 grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <div class="p-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Quick Admission -->
+                <a href="<?php echo $base_path; ?>pages/quick_admission.php" class="group flex flex-col items-center p-6 bg-slate-50 dark:bg-gray-800 rounded-2xl border-2 border-transparent hover:border-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 transition-all">
+                    <div class="w-16 h-16 bg-green-100 dark:bg-green-900/50 text-green-700 dark:text-green-400 rounded-full flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h4 class="font-bold text-gray-800 dark:text-gray-100 mb-1">Quick Admission</h4>
+                    <p class="text-xs text-gray-500 dark:text-gray-400 text-center">Register a student with only the essential details.</p>
+                </a>
+
                 <!-- Single Admission -->
                 <a href="<?php echo $base_path; ?>pages/student_form.php" class="group flex flex-col items-center p-6 bg-slate-50 dark:bg-gray-800 rounded-2xl border-2 border-transparent hover:border-indigo-500 hover:bg-indigo-50 dark:hover:bg-indigo-900/20 transition-all">
                     <div class="w-16 h-16 bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 rounded-full flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition-transform">

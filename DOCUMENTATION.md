@@ -28,7 +28,7 @@ A comprehensive, modern web-based School Management System engineered by **AR So
 - **Fonts**: Google Fonts (Roboto)
 
 ### Key Features
-- **Student Management**: Admission, Profiles, Promotion, Alumni Tracking.
+- **Student Management**: Quick and full admission, bulk imports, Profiles, Promotion, Alumni Tracking.
 - **Examinations**: Mark Entry, Result Cards, Tabulation Sheets, Exam Slip Generation.
 - **ID Cards**: Auto-generate printable Student ID Cards with barcodes/QR.
 - **Attendance**: Daily marking with visual insights and dashboards.

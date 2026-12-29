@@ -34,15 +34,18 @@ $classes = $db->getClassNames();
         <h1 class="text-2xl md:text-3xl font-bold">Students Directory</h1>
         <p class="text-green-100 mt-1">Manage student records and admissions</p>
     </div>
-    <div class="flex flex-col md:flex-row gap-3 w-full md:w-auto">
-        <a href="bulk_admission.php" class="bg-indigo-600 text-white px-6 py-3 rounded-lg hover:bg-indigo-700 transition-colors shadow-md flex items-center justify-center gap-2 font-semibold">
-            <i class="fas fa-file-import"></i> Bulk Admission
+    <div class="grid grid-cols-2 md:flex md:flex-wrap md:justify-end gap-2 w-full md:w-auto">
+        <a href="bulk_admission.php" class="min-w-0 bg-indigo-600 text-white px-2 sm:px-4 py-3 rounded-lg hover:bg-indigo-700 transition-colors shadow-md flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm text-center leading-tight">
+            <i class="fas fa-file-import shrink-0"></i> Bulk Admission
         </a>
-        <button onclick="openBulkEditModal()" class="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors shadow-md flex items-center justify-center gap-2 font-semibold">
-            <i class="fas fa-edit"></i> Bulk Edit
+        <button onclick="openBulkEditModal()" class="min-w-0 bg-blue-600 text-white px-2 sm:px-4 py-3 rounded-lg hover:bg-blue-700 transition-colors shadow-md flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm text-center leading-tight">
+            <i class="fas fa-edit shrink-0"></i> Bulk Edit
         </button>
-        <a href="student_form.php" class="bg-secondary text-white px-6 py-3 rounded-lg hover:bg-yellow-600 transition-colors shadow-md flex items-center justify-center gap-2 font-semibold">
-            <i class="fas fa-plus-circle"></i> New Admission
+        <a href="quick_admission.php" class="min-w-0 bg-emerald-600 text-white px-2 sm:px-4 py-3 rounded-lg hover:bg-emerald-700 transition-colors shadow-md flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm text-center leading-tight">
+            <i class="fas fa-bolt shrink-0"></i> Quick Admission
+        </a>
+        <a href="student_form.php" class="min-w-0 bg-secondary text-white px-2 sm:px-4 py-3 rounded-lg hover:bg-yellow-600 transition-colors shadow-md flex items-center justify-center gap-1 sm:gap-2 font-semibold text-xs sm:text-sm text-center leading-tight">
+            <i class="fas fa-plus-circle shrink-0"></i> New Admission
         </a>
     </div>
 </div>
